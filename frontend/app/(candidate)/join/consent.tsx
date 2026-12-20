@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import type { z } from "zod";
 import { ErrorPanel } from "@/components/states";
+import { Steps } from "@/components/steps";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import type { Failure } from "@/lib/api";
@@ -62,10 +63,10 @@ export default function Consent({
 
   return (
     <>
-      <div>
+      <Steps current={1} />
+      <div className="page-title">
         <div className="eyebrow">Invitation · {role.title}</div>
         <h1 className="h1">Read this before you decide</h1>
-        <p className="tagline">Speak your skill.</p>
         <p className="muted">
           First-round AI interview · {Math.round(role.budgetS / 60)} minutes · English (India) · one sitting
         </p>
@@ -75,9 +76,10 @@ export default function Consent({
           Please read it and decide again to continue.
         </Banner>
       )}
+      <div className="cols cols-notice">
       <section className="notice f fc g3" aria-label={`Interview notice, version ${notice.noticeVersion}`}>
         <p>{notice.text}</p>
-        <div>
+        <dl className="pairs">
           {[
             ["Interviewer", "An AI, not a person"],
             ["Purpose", "First-round screening for this role"],
@@ -88,17 +90,17 @@ export default function Consent({
             ["Timer", "Starts with the interview and does not pause"],
             ["Another format", notice.supportContact],
           ].map(([name, value]) => (
-            <div className="kv" key={name}>
-              <span>{name}</span>
-              <span>{value}</span>
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{value}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
       <form className="f fc g3" onSubmit={submit}>
         <fieldset className="plain">
           <legend className="h3">Your decision</legend>
-          <div className="f fw g3">
+          <div className="choices">
             {option("accept", "Accept", "I have read the notice. Continue to the device check.")}
             {option("decline", "Decline", "I do not want an AI interview. Nothing is recorded.")}
           </div>
@@ -112,6 +114,7 @@ export default function Consent({
           {!choice && <span className="sm muted">Choose Accept or Decline first.</span>}
         </div>
       </form>
+      </div>
     </>
   );
 }

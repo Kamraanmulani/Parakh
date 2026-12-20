@@ -36,7 +36,7 @@ export function CandidateAttempt({
     [id],
   );
   const { state, retry } = useResource(load);
-  const title = heading && !(state.status === "ready" && state.data) && <h1 className="h1">{heading}</h1>;
+  const title = heading && !(state.status === "ready" && state.data) && <h1 className="h1 center">{heading}</h1>;
   return (
     <>
       {title}

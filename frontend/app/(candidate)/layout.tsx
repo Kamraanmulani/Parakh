@@ -7,6 +7,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <Shell
       width="narrow"
+      className="ui"
       actions={
         <span className="badge ai">
           <UserRound size={14} aria-hidden="true" />
@@ -15,7 +16,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       }
     >
       {children}
-      <p className="sm muted">Cannot take a voice interview? Ask the person who invited you for another way.</p>
+      <p className="foot">Cannot take a voice interview? Ask the person who invited you for another way.</p>
     </Shell>
   );
 }

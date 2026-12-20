@@ -41,8 +41,8 @@ export function WithdrawButton({
   }
 
   return (
-    <div>
-      <Button variant="outlineDanger" onClick={() => dialog.current?.showModal()}>
+    <div className="foot-action">
+      <Button variant="quietDanger" onClick={() => dialog.current?.showModal()}>
         <Icon name="withdraw" size="sm" />
         Withdraw and delete
       </Button>

@@ -22,7 +22,7 @@ export default function RecruiterShell({ children }: { children: ReactNode }) {
 
   return (
     <Shell
-      className="rec"
+      className="ui"
       tabs={<MainTabs dashboard={pathname === "/dashboard" ? "page" : "true"} />}
       actions={<SignOutButton onFailure={setError} />}
     >

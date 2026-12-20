@@ -49,7 +49,7 @@ test("releases the microphone on consent withdrawal and on leaving the page", as
   await start(page);
   await expect(page.getByTestId("status")).toHaveText("Microphone on");
   await page.getByRole("link", { name: "Back to start" }).click();
-  await expect(page).toHaveURL("/login");
+  await expect(page).toHaveURL("/");
   expect(await read(page)).toEqual({ requests: 2, tracks: ["ended", "ended"], contexts: ["closed", "closed"] });
 });
 

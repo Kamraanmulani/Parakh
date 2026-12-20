@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { z } from "zod";
+import { Steps } from "@/components/steps";
 import { Badge } from "@/components/ui/badge";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
@@ -144,8 +145,23 @@ export default function LiveRoom({ snapshot, onWithdrawn }: { snapshot: Snapshot
   }
   const action = state.notice?.action;
 
+  // Beside the orb while the interview runs; above the Join card before it.
+  const question = (
+    <section className={state.prompt ? "qbox" : "qbox waiting"} aria-labelledby="question-h">
+      <div className="rm-eb">
+        {snapshot.role.title}
+        {state.prompt ? ` · ${KIND[state.prompt.kind]}` : ""}
+        {state.saved > 0 ? ` · ${state.saved} saved now` : ""}
+      </div>
+      <h1 id="question-h" className="rm-q">
+        {state.prompt?.text ?? "Your first question will appear here."}
+      </h1>
+    </section>
+  );
+
   return (
     <>
+      {!started && <Steps current={3} />}
       <div className="rm-top">
         <span className="rm-id">
           <Icon name="bot" size="sm" />
@@ -157,7 +173,8 @@ export default function LiveRoom({ snapshot, onWithdrawn }: { snapshot: Snapshot
         </div>
       </div>
 
-      <div className="rm-col" style={{ marginInline: "auto" }}>
+      <div className="rm-col cols cols-room" style={{ marginInline: "auto" }}>
+        <div className="rm-main">
         <div className="rm-orbbox">
           <div className={`orb orb-${status.orb}`} aria-hidden="true">
             <i className="o1" />
@@ -179,16 +196,11 @@ export default function LiveRoom({ snapshot, onWithdrawn }: { snapshot: Snapshot
           {lastSaved ? `Answer saved: ${lastSaved.text}` : ""}
         </p>
 
-        <section aria-labelledby="question-h">
-          <div className="rm-eb">
-            {snapshot.role.title}
-            {state.prompt ? ` · ${KIND[state.prompt.kind]}` : ""}
-            {state.saved > 0 ? ` · ${state.saved} saved now` : ""}
-          </div>
-          <h1 id="question-h" className="rm-q">
-            {state.prompt?.text ?? "Your first question will appear here."}
-          </h1>
-        </section>
+        {started && question}
+        </div>
+
+        <div className="rm-side">
+        {!started && question}
 
         {state.takeover && (
           <Banner
@@ -335,6 +347,7 @@ export default function LiveRoom({ snapshot, onWithdrawn }: { snapshot: Snapshot
             )}
           </section>
         )}
+        </div>
       </div>
 
       {(live || joining) && (

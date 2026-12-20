@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Hero } from "@/components/steps";
 import { CandidateAttempt } from "../../candidate-attempt";
 import LiveRoom from "./live-room";
 
@@ -14,11 +15,12 @@ export default function Room({ id }: { id: string }) {
           <LiveRoom snapshot={snapshot} onWithdrawn={() => router.push(`/interview/${id}/complete`)} />
         ) : (
           <>
-            <h1 className="h1">Interview</h1>
-            <p>There is nothing to join right now.</p>
-            <Link className="lnk" href={snapshot.status === "awaiting_consent" ? "/join" : `/interview/${id}/complete`}>
-              {snapshot.status === "awaiting_consent" ? "Back to your interview steps" : "See your receipt"}
-            </Link>
+            <Hero icon="info" tone="muted" title="Interview">
+              <p>There is nothing to join right now.</p>
+              <Link className="lnk" href={snapshot.status === "awaiting_consent" ? "/join" : `/interview/${id}/complete`}>
+                {snapshot.status === "awaiting_consent" ? "Back to your interview steps" : "See your receipt"}
+              </Link>
+            </Hero>
           </>
         )
       }

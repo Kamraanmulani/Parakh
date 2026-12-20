@@ -86,7 +86,8 @@ test("an accepted candidate can test both devices and every track stops on leavi
   await button(page, "Play test sound").click();
   await button(page, "I heard it").click();
   await next.click();
-  await expect(title(page, "Interview")).toBeVisible();
+  // The "Interview" heading shows only while the room loads, so wait for the room itself.
+  await expect(button(page, "Join interview room")).toBeVisible();
   state = await probe(page);
   expect(state.tracks.length).toBeGreaterThan(0);
   expect(state.tracks.every((t) => t === "ended")).toBe(true);
@@ -186,4 +187,34 @@ test("a second link never silently replaces an open interview, and withdrawal as
   await page.goto(second.shareUrl); // a closed interview does not block the next link
   await button(page, "Join interview").click();
   await expect(title(page, "Read this before you decide")).toBeVisible();
+});
+
+test("every stage fits a laptop screen without page scrolling", async ({ page, browser }) => {
+  const fits = async () => {
+    for (const [width, height] of [[1366, 650], [1536, 730]] as const) {
+      await page.setViewportSize({ width, height });
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight), { message: `${width}×${height}` })
+        .toBe(0);
+    }
+  };
+  const { shareUrl } = await invite(browser);
+  await join(page, shareUrl);
+  await fits(); // notice and decision
+  await accept(page);
+  await button(page, "Check my microphone").click();
+  await expect(page.getByText("Sound is reaching the microphone.")).toBeVisible();
+  await button(page, "Play test sound").click();
+  await button(page, "I heard it").click();
+  await fits(); // device check
+  await button(page, "Continue to the interview room").click();
+  await expect(button(page, "Join interview room")).toBeVisible();
+  await fits(); // room before joining
+  await button(page, "Join interview room").click();
+  await expect(page.locator("#question-h")).toContainText("?");
+  await fits(); // interview running
+  await button(page, "End interview").click();
+  await button(page, "Yes, end interview").click();
+  await expect(title(page, "Your interview is complete")).toBeVisible();
+  await fits(); // receipt
 });

@@ -1,11 +1,11 @@
 "use client";
 
-import { Icon } from "@/components/ui/icon";
+import { Hero, Steps } from "@/components/steps";
 import { CandidateAttempt } from "../../../candidate-attempt";
 
 interface Kind {
   icon: string;
-  color: string;
+  tone: "ok" | "warn" | "muted";
   title: string;
   lead: string;
   next: string[];
@@ -14,7 +14,7 @@ interface Kind {
 const RECEIPTS: Record<string, Kind> = {
   completed: {
     icon: "check-circle",
-    color: "var(--ok)",
+    tone: "ok",
     title: "Your interview is complete",
     lead: "Thank you. Your saved answers will be reviewed.",
     next: [
@@ -25,14 +25,14 @@ const RECEIPTS: Record<string, Kind> = {
   },
   declined: {
     icon: "ban",
-    color: "var(--muted)",
+    tone: "muted",
     title: "You declined the interview",
     lead: "No interview took place and no audio was used.",
     next: ["This link no longer works for an interview.", "You do not need to do anything else."],
   },
   withdrawn: {
     icon: "eye-off",
-    color: "var(--warn)",
+    tone: "warn",
     title: "You withdrew from the interview",
     lead: "Your interview is hidden from reviewers and will be deleted.",
     next: ["Your answers will not be assessed.", "This cannot be undone. To try again, ask for a new link."],
@@ -49,8 +49,9 @@ export default function Receipt({ id }: { id: string }) {
         if (!kind) {
           return (
             <>
-              <h1 className="h1">Interview receipt</h1>
-              <p>This interview has not finished</p>
+              <Hero icon="clock" tone="muted" title="Interview receipt">
+                <p>This interview has not finished</p>
+              </Hero>
             </>
           );
         }
@@ -62,40 +63,36 @@ export default function Receipt({ id }: { id: string }) {
         ];
         return (
           <>
-            <div className="f g3 as">
-              <span style={{ color: kind.color }}>
-                <Icon name={kind.icon} size="lg" />
-              </span>
-              <div>
-                <h1 className="h1">{kind.title}</h1>
-                <p className="tagline">Speak your skill.</p>
-                <p className="muted">{kind.lead}</p>
-              </div>
-            </div>
-            <section className="card f fc g1" aria-labelledby="receipt">
+            <Steps current={4} />
+            <Hero icon={kind.icon} tone={kind.tone} title={kind.title}>
+              <p className="muted">{kind.lead}</p>
+            </Hero>
+            <div className="cols cols-receipt">
+            <section className="card f fc g2" aria-labelledby="receipt">
               <h2 id="receipt" className="h3">
                 Receipt
               </h2>
-              {rows.map(([key, value]) => (
-                <div className="kv" key={key}>
-                  <span>{key}</span>
-                  <span>{value}</span>
-                </div>
-              ))}
+              <dl className="pairs">
+                {rows.map(([key, value]) => (
+                  <div key={key}>
+                    <dt>{key}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
             </section>
             <section className="card f fc g3" aria-labelledby="next">
               <h2 id="next" className="h3">
                 What happens next
               </h2>
-              <ol className="f fc g2" style={{ margin: 0, paddingLeft: 20, listStyle: "decimal" }}>
+              <ol className="nexts">
                 {kind.next.map((step) => (
                   <li key={step}>{step}</li>
                 ))}
               </ol>
             </section>
-            <p className="sm muted">
-              No score or evaluation is shown here. Questions: {snapshot.notice.supportContact}.
-            </p>
+            </div>
+            <p className="foot">No score or evaluation is shown here. Questions: {snapshot.notice.supportContact}.</p>
           </>
         );
       }}

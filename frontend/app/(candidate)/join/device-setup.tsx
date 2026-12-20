@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Steps } from "@/components/steps";
 import { Badge, type Tone } from "@/components/ui/badge";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
@@ -75,7 +76,8 @@ export default function DeviceSetup({ attemptId }: { attemptId: string }) {
 
   return (
     <>
-      <div>
+      <Steps current={2} />
+      <div className="page-title">
         <p className="eyebrow">Notice accepted · Device check</p>
         <h1 className="h1">Check your microphone and speaker</h1>
         <p className="muted">
@@ -119,10 +121,11 @@ export default function DeviceSetup({ attemptId }: { attemptId: string }) {
         </Banner>
       )}
 
+      <div className="cols cols-devices">
       <section className="card f fc g4" aria-labelledby="mic-h">
-        <div className="f jb ac fw g2">
+        <div className="dev-head">
           <h2 id="mic-h" className="h3">
-            1 · Microphone
+            <span className={mic.status === "working" && mic.heard ? "num-dot done" : "num-dot"}>1</span> Microphone
           </h2>
           <Badge tone={tone} icon={icon}>
             {label}
@@ -177,9 +180,9 @@ export default function DeviceSetup({ attemptId }: { attemptId: string }) {
       </section>
 
       <section className="card f fc g3" aria-labelledby="speaker-h">
-        <div className="f jb ac fw g2">
+        <div className="dev-head">
           <h2 id="speaker-h" className="h3">
-            2 · Speaker
+            <span className={speaker === "heard" ? "num-dot done" : "num-dot"}>2</span> Speaker
           </h2>
           <Badge tone={speaker === "heard" ? "ok" : speaker === "silent" ? "warn" : ""}>
             {speaker === "heard" ? "Heard it" : speaker === "silent" ? "Not heard" : "Not checked yet"}
@@ -204,9 +207,10 @@ export default function DeviceSetup({ attemptId }: { attemptId: string }) {
           <p className="sm">Raise the volume or choose another output in your system settings, then play it again.</p>
         )}
       </section>
+      </div>
 
-      <div className="f fw g3 ac">
-        <Button variant="primary" disabled={!ready} onClick={proceed}>
+      <div className="f fc g2 center">
+        <Button variant="primary" className="btn-wide" disabled={!ready} onClick={proceed}>
           Continue to the interview room
           <Icon name="arrow-r" size="sm" />
         </Button>

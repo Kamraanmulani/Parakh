@@ -91,16 +91,16 @@ export default function LoginForm({ expired }: { expired: boolean }) {
           />
         </Field>
         <Field id="password" label="Password" error={missing.password}>
-          <div className="f g2">
+          <div className="pw">
             <input
               {...describe("password", false, missing.password)}
               name="password"
               type={show ? "text" : "password"}
-              className="inp grow"
+              className="inp"
               autoComplete="current-password"
             />
-            <Button aria-label="Show password" aria-pressed={show} onClick={() => setShow(!show)}>
-              <Icon name="eye-off" size="sm" />
+            <Button variant="quiet" aria-label="Show password" aria-pressed={show} onClick={() => setShow(!show)}>
+              <Icon name={show ? "eye" : "eye-off"} size="sm" />
             </Button>
           </div>
         </Field>

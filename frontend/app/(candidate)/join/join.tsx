@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { z } from "zod";
 import { ErrorPanel, Loading } from "@/components/states";
+import { Hero, Steps } from "@/components/steps";
 import { Banner } from "@/components/ui/banner";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { failure, type Failure } from "@/lib/api";
 import { boundAttempt, exchange, getSnapshot, inviteSecret } from "@/lib/candidate";
 import type { CandidateSnapshot } from "@/lib/schemas/http";
@@ -103,7 +105,12 @@ export default function Join() {
     void open(id);
   }
 
-  const heading = (title: string) => <h1 className="h1">{title}</h1>;
+  const heading = (title: string, icon = "mail") => (
+    <>
+      <Steps current={1} />
+      <Hero icon={icon} title={title} />
+    </>
+  );
 
   switch (view.name) {
     case "loading":
@@ -125,29 +132,40 @@ export default function Join() {
     case "ready":
       return (
         <>
-          {heading("Join your interview")}
-          <p className="tagline">Speak your skill.</p>
-          <div className="card f fc g3">
-            <p>
-              You have been invited to a first-round interview with an AI interviewer. Joining uses your link and shows
-              the notice. No audio is used and nothing starts until you accept it.
-            </p>
-            <div>
-              <Button variant="primary" disabled={busy} onClick={() => join()}>
-                {busy ? "Joining…" : "Join interview"}
-              </Button>
-            </div>
+          <Steps current={1} />
+          <Hero icon="mail" title="Join your interview">
+            <p className="tagline">Speak your skill.</p>
+          </Hero>
+          <div className="card f fc g4">
+            <p>You have been invited to a first-round interview. Joining uses your link and shows the notice.</p>
+            <ul className="facts">
+              <li>
+                <Icon name="bot" />
+                The interviewer is an AI, not a person.
+              </li>
+              <li>
+                <Icon name="lock" />
+                Nothing starts until you accept the notice.
+              </li>
+              <li>
+                <Icon name="mic-off" />
+                No audio is used yet.
+              </li>
+            </ul>
+            <Button variant="primary" className="btn-wide" disabled={busy} onClick={() => join()}>
+              {busy ? "Joining…" : "Join interview"}
+            </Button>
           </div>
         </>
       );
     case "other":
       return (
         <>
-          {heading("Another interview is open")}
+          {heading("Another interview is open", "info")}
           <Banner kind="warn" role="alert" title="This browser already has an interview in progress">
             Using the new link leaves that one. It is not deleted.
           </Banner>
-          <div className="f fw g3">
+          <div className="actions">
             <Button variant="primary" disabled={busy} onClick={() => keepCurrent(view.current)}>
               Continue the current one
             </Button>
@@ -172,7 +190,7 @@ export default function Join() {
         <>
           {heading("Join your interview")}
           <ErrorPanel failure={view.failure} />
-          <div>
+          <div className="actions">
             <Button disabled={busy} onClick={() => (invite.current ? join() : void resume())}>
               Try again
             </Button>
@@ -192,12 +210,12 @@ function Attempt({ view, reload }: { view: Extract<View, { name: "attempt" }>; r
   if (CLOSED.includes(status)) {
     return (
       <>
-        <h1 className="h1">This interview is closed</h1>
-        <div>
+        <Steps current={4} />
+        <Hero icon="check-circle" tone="muted" title="This interview is closed">
           <Link className={buttonVariants({ variant: "primary" })} href={`/interview/${attemptId}/complete`}>
             See your receipt
           </Link>
-        </div>
+        </Hero>
       </>
     );
   }
@@ -218,20 +236,20 @@ function Attempt({ view, reload }: { view: Extract<View, { name: "attempt" }>; r
   } else if (allowedActions.includes("resume")) {
     body = (
       <>
-        <p className="eyebrow">Interview in progress</p>
-        <h1 className="h1">Welcome back</h1>
-        <p>Your saved answers are kept. The interview clock has kept running.</p>
-        <div>
+        <Steps current={3} />
+        <Hero icon="repeat" title="Welcome back">
+          <p className="eyebrow">Interview in progress</p>
+          <p>Your saved answers are kept. The interview clock has kept running.</p>
           <Link className={buttonVariants({ variant: "primary" })} href={`/interview/${attemptId}`}>
             Resume interview
           </Link>
-        </div>
+        </Hero>
       </>
     );
   } else {
     body = (
       <>
-        <h1 className="h1">Join your interview</h1>
+        <Hero icon="info" tone="warn" title="Join your interview" />
         <Banner kind="warn" title="Nothing can be done with this interview right now">
           Ask the person who invited you for help.
         </Banner>

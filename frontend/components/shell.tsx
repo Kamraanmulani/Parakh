@@ -16,7 +16,7 @@ export function Shell({
   tabs?: ReactNode;
   actions?: ReactNode;
   width?: keyof typeof WIDTHS;
-  /** A scope for page-family styles, such as "rec". */
+  /** A scope for page-family styles, such as "ui". */
   className?: string;
   children: ReactNode;
 }) {
