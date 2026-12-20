@@ -29,6 +29,12 @@ class Receipt:
     created: bool  # False when an earlier call already ended it
 
 
+def digest_of(turns: list[dict], exclusions: list[dict]) -> str:
+    facts = [[t["_id"], t["speaker"], t["text"], t.get("flags", []), t.get("supersedesId")] for t in turns]
+    return hashlib.sha256(
+        json.dumps([facts, exclusions], separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+
+
 def _manifest(attempt: dict, turns: list[dict], final_seq: int) -> dict:
     """References to immutable turns, never copies of their text."""
     exclusions = [{"turnId": t["_id"], "reason": "skipped"} for t in turns if "skipped" in t.get("flags", [])]
@@ -40,12 +46,9 @@ def _manifest(attempt: dict, turns: list[dict], final_seq: int) -> dict:
     if (pending and pending["kind"] not in ("opening", "closing")
             and not any(t.get("parentTurnId") == pending["turnId"] and t["speaker"] == "candidate" for t in turns)):
         exclusions.append({"turnId": pending["turnId"], "reason": "unanswered"})
-    facts = [[t["_id"], t["speaker"], t["text"], t.get("flags", []), t.get("supersedesId")] for t in turns]
-    digest = hashlib.sha256(
-        json.dumps([facts, exclusions], separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
     return {
         "snapshotId": str(uuid.uuid5(NS, f"snapshot:{attempt['_id']}")), "roleId": attempt["roleId"],
-        "finalSeq": final_seq, "turnIds": [t["_id"] for t in turns], "digest": digest,
+        "finalSeq": final_seq, "turnIds": [t["_id"] for t in turns], "digest": digest_of(turns, exclusions),
         "delivery": [{"turnId": t["_id"], "delivery": t.get("delivery"), "playedSamples": t.get("playedSamples", 0)}
                      for t in turns if t["speaker"] == "interviewer"],
         "corrections": [{"turnId": t["_id"], "supersedesId": t["supersedesId"]}

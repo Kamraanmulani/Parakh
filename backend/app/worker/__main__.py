@@ -1,5 +1,5 @@
-"""Worker entry point: python -m app.worker. Sweeps withdrawn and expired data;
-handles only synthetic jobs until the evaluator exists."""
+"""Worker entry point: python -m app.worker. One process: finishes overdue interviews, sweeps
+withdrawn and expired data and evaluates completed interviews one at a time."""
 
 from __future__ import annotations
 
@@ -7,21 +7,31 @@ import asyncio
 import contextlib
 import signal
 
+import httpx
+
 from app.config import get_settings
 from app.db.client import get_db, make_client
 from app.domain.completion import sweep_expired
 from app.domain.retention import sweep
-from app.worker.claims import claim_job, finish_job
+from app.evaluation.worker import OpenAIModel, run_job
+from app.worker.claims import claim_job, fail_exhausted
 
 
-async def run(db, stop: asyncio.Event, poll_s: float = 1.0, retention_days: int = 7) -> None:
+async def tick(db, model, retention_days: int) -> bool:
+    """One pass. True when a job was taken, so the next pass need not wait."""
+    await sweep_expired(db.client, db, retention_days)
+    await sweep(db, retention_days)
+    await fail_exhausted(db)
+    job = await claim_job(db, synthetic_only=False)
+    if job:
+        await run_job(db.client, db, job, model)
+    return bool(job)
+
+
+async def run(db, stop: asyncio.Event, model=None, poll_s: float = 1.0, retention_days: int = 7) -> None:
     while not stop.is_set():
         try:
-            await sweep_expired(db.client, db, retention_days)
-            await sweep(db, retention_days)
-            job = await claim_job(db, synthetic_only=True)
-            if job:
-                await finish_job(db, job["_id"], job["evaluation"]["claimId"])
+            if await tick(db, model, retention_days):
                 continue
         except Exception as exc:  # noqa: BLE001  # DB loss must not kill the worker; retry next tick
             print(f"worker poll error: {type(exc).__name__}", flush=True)
@@ -38,7 +48,13 @@ async def main() -> None:
         with contextlib.suppress(NotImplementedError):  # not available on Windows loops
             loop.add_signal_handler(sig, stop.set)
     try:
-        await run(get_db(client, settings), stop, retention_days=settings.retention_days)
+        async with httpx.AsyncClient() as http:
+            model = None  # fixture mode: no network, reports abstain and say why
+            if settings.provider_mode == "live":
+                model = OpenAIModel(http, settings.openai_api_key.get_secret_value(), settings.llm_model,
+                                    settings.evaluation_timeout_s)
+            print(f"worker ready: grading {'with ' + model.model_id if model else 'off (fixture mode)'}", flush=True)
+            await run(get_db(client, settings), stop, model, retention_days=settings.retention_days)
     finally:
         await client.close()
 

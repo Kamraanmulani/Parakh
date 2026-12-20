@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     llm_model: str = ""
     provider_timeout_s: float = Field(default=10.0, gt=0, le=120)
     decision_timeout_s: float = Field(default=6.0, gt=0, le=30)  # then the reviewed bank speaks
+    evaluation_timeout_s: float = Field(default=40.0, gt=0, le=80)  # per grader or verifier call
     provider_max_connections: int = Field(default=20, ge=1, le=200)
 
     max_live_sessions: int = Field(default=2, ge=1, le=1000)

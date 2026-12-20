@@ -50,33 +50,41 @@ class OpenAIDecider:
 
     async def decide(self, payload: str, schema: dict, *, timeout_s: float) -> str:
         """The model's raw JSON text. The caller parses and validates it."""
-        try:
-            async with asyncio.timeout(timeout_s):
-                response = await self._http.post(
-                    URL, headers={"Authorization": "Bearer " + self._key},
-                    json={"model": self._model, "store": False, "instructions": SYSTEM_INSTRUCTION,
-                          "input": payload, "max_output_tokens": MAX_OUTPUT_TOKENS,
-                          "text": {"format": {"type": "json_schema", "name": "interview_decision",
-                                              "strict": True, "schema": schema}}})
-            response.raise_for_status()
-            body = response.json()
-        except (TimeoutError, httpx.TimeoutException):
-            raise DecisionError("timeout") from None
-        except (httpx.HTTPError, ValueError):
-            raise DecisionError("unavailable") from None
-        try:
-            if body.get("status") != "completed":
-                raise DecisionError("incomplete")
-            parts = [part for item in body.get("output", []) if item.get("type") == "message"
-                     for part in item.get("content", [])]
-            if any(part.get("type") == "refusal" for part in parts):
-                raise DecisionError("refused")
-            texts = [part["text"] for part in parts if part.get("type") == "output_text"]
-        except (AttributeError, KeyError, TypeError):
-            raise DecisionError("invalid") from None
-        if len(texts) != 1:
-            raise DecisionError("invalid")
-        return texts[0]
+        return await respond(self._http, self._key, model=self._model, instructions=SYSTEM_INSTRUCTION,
+                             payload=payload, name="interview_decision", schema=schema,
+                             max_output_tokens=MAX_OUTPUT_TOKENS, timeout_s=timeout_s)
+
+
+async def respond(http: httpx.AsyncClient, key: str, *, model: str, instructions: str, payload: str,
+                  name: str, schema: dict, max_output_tokens: int, timeout_s: float) -> str:
+    """One stored-nowhere, tool-free structured request. Each call is its own context."""
+    try:
+        async with asyncio.timeout(timeout_s):
+            response = await http.post(
+                URL, headers={"Authorization": "Bearer " + key}, timeout=timeout_s,
+                json={"model": model, "store": False, "instructions": instructions,
+                      "input": payload, "max_output_tokens": max_output_tokens,
+                      "text": {"format": {"type": "json_schema", "name": name,
+                                          "strict": True, "schema": schema}}})
+        response.raise_for_status()
+        body = response.json()
+    except (TimeoutError, httpx.TimeoutException):
+        raise DecisionError("timeout") from None
+    except (httpx.HTTPError, ValueError):
+        raise DecisionError("unavailable") from None
+    try:
+        if body.get("status") != "completed":
+            raise DecisionError("incomplete")
+        parts = [part for item in body.get("output", []) if item.get("type") == "message"
+                 for part in item.get("content", [])]
+        if any(part.get("type") == "refusal" for part in parts):
+            raise DecisionError("refused")
+        texts = [part["text"] for part in parts if part.get("type") == "output_text"]
+    except (AttributeError, KeyError, TypeError):
+        raise DecisionError("invalid") from None
+    if len(texts) != 1:
+        raise DecisionError("invalid")
+    return texts[0]
 
 
 class OfflineDecider:
