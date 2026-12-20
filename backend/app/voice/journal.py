@@ -87,7 +87,7 @@ async def admit(client, db, settings, session: dict, *, attempt_id: str, ticket:
             role = await db["roles"].find_one({"_id": attempt["roleId"]}, {"budgetS": 1}, session=txn)
             started = now.replace(microsecond=now.microsecond // 1000 * 1000)  # BSON precision
             deadline = started + timedelta(seconds=role["budgetS"])
-            changes |= {"startedAt": started, "deadlineAt": deadline}
+            changes |= {"startedAt": started, "deadlineAt": deadline, "providerMode": settings.provider_mode}
         updated = await db["attempts"].find_one_and_update(
             {"_id": attempt_id, "epoch": attempt["epoch"]},
             {"$set": changes, "$inc": {"lastSeq": 1, "stateVersion": 1}},

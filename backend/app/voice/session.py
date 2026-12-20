@@ -22,6 +22,7 @@ from pymongo.errors import PyMongoError
 from app.domain import completion
 from app.errors import ApiError
 from app.providers.speech import Segment
+from app.providers.usage import failure_code
 from app.voice import journal
 from app.voice import protocol as p
 
@@ -120,6 +121,8 @@ class VoiceSession:
         self.synthesis: asyncio.Task | None = None
         self.turns = None  # the turn loop, when the runtime has one
         self.stt_losses = self.echoes = 0
+        self.tts_chars = self.tts_retries = self.peak_input = self.peak_output = 0
+        self.loop_lag_ms = 0.0
 
     # -- lifecycle ---------------------------------------------------------------
 
@@ -318,8 +321,25 @@ class VoiceSession:
                     "framesStale": self.frames_stale, "gaps": self.gaps, "echoes": self.echoes,
                     "uncommittedSegments": len(self.turns.segments) if self.turns else 0})
             await journal.release(self.state.db, attempt_id=self.attempt_id, epoch=self.epoch)
+            await self._save_usage()  # last, so a failure here never holds the seat
         except PyMongoError as exc:  # the lease and seat expire on their own
             log.warning("voice release %s trace=%s", type(exc).__name__, self.trace_id)
+
+    async def _save_usage(self) -> None:
+        """Counts for operators. Kept on the attempt because a finished one takes no more events."""
+        counts = {"framesIn": self.frames_in, "framesDropped": self.frames_dropped,
+                  "framesStale": self.frames_stale, "gaps": self.gaps, "echoes": self.echoes,
+                  "ttsChars": self.tts_chars, "ttsRetries": self.tts_retries, "sttLosses": self.stt_losses}
+        peaks = {"peakInputQueue": self.peak_input, "peakOutputQueue": self.peak_output,
+                 "maxLoopLagMs": self.loop_lag_ms}
+        await self.state.db["attempts"].update_one(
+            {"_id": self.attempt_id, "suppressed": {"$ne": True}},
+            {"$inc": {f"usage.{k}": v for k, v in counts.items()},
+             "$max": {f"usage.{k}": v for k, v in peaks.items()}})
+
+    async def note(self, kind: str, extra: dict) -> None:
+        """An operational fact (a false alarm, a provider failure). Never speech or provider text."""
+        await self._record(str(uuid.uuid4()), kind, extra)
 
     # -- outgoing ----------------------------------------------------------------
 
@@ -401,9 +421,11 @@ class VoiceSession:
         if self.turns and not self.done.is_set():
             self.turns.post(item)
 
-    async def publish_question(self, turn_id: str, text: str, kind: str, parent: str | None = None) -> int:
+    async def publish_question(self, turn_id: str, text: str, kind: str, parent: str | None = None,
+                               reply_to: str | None = None) -> int:
         """Persist the canonical prompt, then announce and synthesize it. Returns the generation."""
-        seq = await self.save_question(turn_id, text, kind, parent)
+        seq = await self.save_question(turn_id, text, kind, parent,
+                                       extra={"replyTo": reply_to} if reply_to else None)
         return self.play_question(turn_id, text, kind, seq)
 
     async def save_question(self, turn_id: str, text: str, kind: str, parent: str | None, *, extra: dict | None = None,
@@ -461,6 +483,7 @@ class VoiceSession:
         while self.active is generation and not self.done.is_set():
             if frame is None or len(self.audio) < self.config.output_frames:
                 self.audio.append((generation, frame))
+                self.peak_output = max(self.peak_output, len(self.audio))
                 self.wake.set()
                 return True
             self.space.clear()
@@ -471,12 +494,14 @@ class VoiceSession:
         for retry in (True, False):
             if await self._synthesize_once(generation, text, retry):
                 return
+            self.tts_retries += 1
             await asyncio.sleep(self.config.retry_delay_s)
 
     async def _synthesize_once(self, generation: Generation, text: str, may_retry: bool) -> bool:
         """False asks for another try: nothing of this generation was queued."""
         buffer, index = bytearray(), 0
         try:
+            self.tts_chars += len(text)  # billed per request, retries included
             chunks = aiter(self.providers.tts().synthesize(text))
             while True:
                 async with asyncio.timeout(self.config.provider_timeout_s):
@@ -507,6 +532,8 @@ class VoiceSession:
                 self.notify("speech_failed", generation.number)
                 self.emit("recover", {"code": "SPEECH_OUTPUT_FAILED", "action": "replay",
                                       "message": "The question could not be spoken."})
+                self._spawn(self.note("provider.failed", {"provider": "tts", "code": failure_code(exc),
+                                                          "turnId": generation.turn_id}), keep_running=True)
         return True
 
     # -- incoming ----------------------------------------------------------------
@@ -580,7 +607,7 @@ class VoiceSession:
             generation = self.generations.get(body.generation)
             if generation and self.cancel_speech(body.source, body.generation):
                 self.notify("interrupt", body.source)
-                await self._delivery(key, generation, "interrupted", body.playedSamples)
+                await self._delivery(key, generation, "interrupted", body.playedSamples, body.source)
         elif kind in ("playback.progress", "playback.end"):
             generation = self.generations.get(body.generation)
             if generation:
@@ -589,11 +616,15 @@ class VoiceSession:
                     self.notify("played", generation.number)
                 await self._delivery(key, generation, delivery, body.playedSamples)
         elif kind == "telemetry":
+            generation = self.generations.get(body.generation)
+            if generation is None or generation.turn_id != str(body.turnId):
+                return  # only for a prompt this socket actually spoke
             values = body.model_dump(include={"audibleMs", "interruptMs", "bufferMs", "resumeMs"})
             await self._record(key, "telemetry", {"turnId": str(body.turnId), "generation":
                                                   min(body.generation, INT_CAP), "telemetry": values})
 
-    async def _delivery(self, key: str, generation: Generation, state: str, samples: int) -> None:
+    async def _delivery(self, key: str, generation: Generation, state: str, samples: int,
+                        interrupted_by: str | None = None) -> None:
         """Persist only the first progress and the terminal report."""
         if generation.delivered == state or generation.delivered in ("complete", "interrupted"):
             return
@@ -603,6 +634,7 @@ class VoiceSession:
         await self._record(key, "playback", {
             "turnId": generation.turn_id, "generation": generation.number, "delivery": state,
             "playedSamples": min(samples, INT_CAP),
+            **({"interruptSource": interrupted_by} if interrupted_by else {}),
             "telemetry": {"ttsFirstAudioMs": generation.first_frame_ms}},
             turn_update=(generation.turn_id, {"delivery": state, "playedSamples": min(samples, INT_CAP)}))
 
@@ -704,6 +736,7 @@ class VoiceSession:
             self.frames_dropped += 1
             gap = True
         self.input.put_nowait(pcm)
+        self.peak_input = max(self.peak_input, self.input.qsize())
         self.frames_in += 1
         if gap:
             self._incomplete()
@@ -723,6 +756,8 @@ class VoiceSession:
         if stt is not self.stt or self.done.is_set() or self.stt_failed:
             return  # the other half of this stream already reported it
         log.warning("voice stt %s trace=%s", type(exc).__name__, self.trace_id)
+        self._spawn(self.note("provider.failed", {"provider": "stt", "code": failure_code(exc) if exc else "error"}),
+                    keep_running=True)
         self.stt = None
         if stt is not None:
             self._spawn(self._close_stt(stt), keep_running=True)
@@ -824,7 +859,10 @@ class VoiceSession:
 
     async def _deadline(self) -> None:
         while (left := (self._deadline_at - self.runtime.clock()).total_seconds()) > 0:
-            await asyncio.sleep(min(left, 0.5))
+            wait, began = min(left, 0.5), time.monotonic()
+            await asyncio.sleep(wait)
+            late = round((time.monotonic() - began - wait) * 1000, 1)  # how far behind the loop runs
+            self.loop_lag_ms = max(self.loop_lag_ms, late)
         await self.complete("deadline")
 
     @staticmethod

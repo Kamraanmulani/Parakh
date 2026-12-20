@@ -2,12 +2,37 @@
 
 from __future__ import annotations
 
+import logging
+import re
+
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import JSONResponse
 
 from app.errors import PRIVATE_HEADERS
 
 MAX_BODY_BYTES = 256 * 1024
+_UUID = re.compile(r"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}")
+
+
+def redact_path(path: str) -> str:
+    """For logs: record IDs become `:id` and query values are dropped."""
+    route, _, query = path.partition("?")
+    return _UUID.sub(":id", route) + ("?…" if query else "")
+
+
+class _RedactAccess(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args
+        if isinstance(args, tuple) and len(args) == 5 and isinstance(args[2], str):
+            record.args = ("-", args[1], redact_path(args[2]), args[3], args[4])  # no client address either
+        return True
+
+
+_ACCESS_FILTER = _RedactAccess()
+
+
+def redact_access_log() -> None:
+    logging.getLogger("uvicorn.access").addFilter(_ACCESS_FILTER)  # adding it twice is a no-op
 
 
 class PrivateApiMiddleware:

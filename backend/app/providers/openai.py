@@ -10,6 +10,7 @@ import asyncio
 import httpx
 
 from app.interview.prompts import SYSTEM_INSTRUCTION
+from app.providers import usage
 
 URL = "https://api.openai.com/v1/responses"
 MAX_OUTPUT_TOKENS = 800
@@ -28,7 +29,7 @@ ACTION_RULES = (
 
 
 class DecisionError(Exception):
-    """`timeout`, `unavailable`, `refused`, `incomplete` or `invalid`."""
+    """`timeout`, `throttled`, `unavailable`, `refused`, `incomplete` or `invalid`."""
 
 
 def response_schema(*, criterion_id: str, actions: list[str], gaps: list[str], turn_ids: list[str]) -> dict:
@@ -66,6 +67,8 @@ async def respond(http: httpx.AsyncClient, key: str, *, model: str, instructions
                       "input": payload, "max_output_tokens": max_output_tokens,
                       "text": {"format": {"type": "json_schema", "name": name,
                                           "strict": True, "schema": schema}}})
+        if response.status_code == 429:
+            raise DecisionError("throttled")
         response.raise_for_status()
         body = response.json()
     except (TimeoutError, httpx.TimeoutException):
@@ -73,6 +76,8 @@ async def respond(http: httpx.AsyncClient, key: str, *, model: str, instructions
     except (httpx.HTTPError, ValueError):
         raise DecisionError("unavailable") from None
     try:
+        spent = body.get("usage") or {}  # counted even when the answer is unusable
+        usage.add(llmCalls=1, inputTokens=spent.get("input_tokens"), outputTokens=spent.get("output_tokens"))
         if body.get("status") != "completed":
             raise DecisionError("incomplete")
         parts = [part for item in body.get("output", []) if item.get("type") == "message"

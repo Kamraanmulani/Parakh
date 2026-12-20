@@ -13,7 +13,7 @@ from app import errors
 from app.api import health
 from app.api.contracts import router
 from app.api.handlers import HANDLERS
-from app.api.middleware import PrivateApiMiddleware
+from app.api.middleware import PrivateApiMiddleware, redact_access_log
 from app.auth.ratelimit import RateLimiter
 from app.config import Settings, get_settings
 from app.db.client import get_db, make_client, make_http_client
@@ -39,6 +39,7 @@ def _drain_on_sigterm(app: FastAPI):
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     cfg = settings or get_settings()
+    redact_access_log()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):

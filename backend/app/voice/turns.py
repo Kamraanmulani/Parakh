@@ -16,6 +16,7 @@ from datetime import UTC, datetime
 
 from app.interview import prompts, time_policy
 from app.interview.graph import Trigger
+from app.providers.usage import METER
 from app.voice.journal import Superseded
 
 # Words that show the speaker has not finished.
@@ -219,10 +220,16 @@ class TurnLoop:
             self.deciding = self.trigger = None
 
     async def _run_agent(self, trigger: Trigger, number: int) -> None:
+        spent: dict = {}
+        METER.set(spent)  # this task's own context: tokens used by this decision alone
         try:
             plan = await self.agent.run(trigger)
         except Superseded:  # newer speech moved the interview on; its own decision follows
             plan = None
+        if spent:  # billed even when the decision is thrown away
+            await self.session.state.db["attempts"].update_one(
+                {"_id": self.session.attempt_id, "suppressed": {"$ne": True}},
+                {"$inc": {f"usage.{k}": v for k, v in spent.items()}})
         if number == self.decision:
             self.plan = plan
             self.post(("decided", number))
@@ -294,14 +301,14 @@ class TurnLoop:
         self._stopped_playing()
         self._decide(Trigger(name, str(self.interview.get("topic", 0))))
 
-    async def _ask(self, text: str, kind: str, parent: str | None = None) -> None:
+    async def _ask(self, text: str, kind: str, parent: str | None = None, reply_to: str | None = None) -> None:
         turn_id = str(uuid.uuid4())
         self.prompt = {"turnId": turn_id, "text": text, "kind": kind}
         self.answered, self.replays = False, 0
         self.confirmed = self.confirmed and kind == "clarification"
         self._reset_answer()
         self._quiet()
-        self.playing = await self.session.publish_question(turn_id, text, kind, parent)
+        self.playing = await self.session.publish_question(turn_id, text, kind, parent, reply_to)
 
     def _speak(self, text: str) -> None:
         self._quiet()
@@ -479,6 +486,7 @@ class TurnLoop:
             self.speaking = False
             self._unmark()
             self.replays += 1
+            await self.session.note("interrupt.false", {"turnId": self.prompt["turnId"]})
             if self.replays <= self.config.max_replays:  # a cough: say it again, no probe used
                 self._speak(self.prompt["text"])
             else:
@@ -579,7 +587,8 @@ class TurnLoop:
              "speaker": "candidate", "kind": kind, "parentTurnId": prompt["turnId"], "text": text,
              "segmentIds": ids, "startMs": start, "endMs": end, "flags": sorted(flags), "delivery": None,
              "supersedesId": supersedes},
-            {"turnId": turn_id, "promptTurnId": prompt["turnId"], "telemetry": telemetry},
+            {"turnId": turn_id, "promptTurnId": prompt["turnId"], "telemetry": telemetry,
+             "expectsReply": decide or bool(confirm), "continuation": "continuation" in flags},
             # A late addition must not clear a question already saved after it.
             {"lastCommittedTurnId": turn_id, **({} if late else {"pendingPrompt": None}), "capture": None,
              "checkpoint": {"turnId": turn_id, "promptTurnId": prompt["turnId"], "epoch": session.epoch},
@@ -600,7 +609,7 @@ class TurnLoop:
         session.emit("answer.committed", body, seq)
         if confirm:
             self.confirmed = True
-            await self._ask(confirm, "clarification", prompt["turnId"])
+            await self._ask(confirm, "clarification", prompt["turnId"], turn_id)
         elif decide:
             self._decide(Trigger("answer", turn_id))
 

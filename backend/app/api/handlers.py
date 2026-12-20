@@ -1,6 +1,6 @@
 """Operation ID -> implemented handler. Paths and schemas stay declared in `contracts.ROUTES`."""
 
-from app.api import attempts, auth, candidate, invitations, reports, roles
+from app.api import attempts, auth, candidate, invitations, metrics, reports, roles
 
 HANDLERS = {
     "getSession": auth.get_session, "login": auth.login, "logout": auth.logout,
@@ -12,4 +12,5 @@ HANDLERS = {
     "issueVoiceTicket": candidate.issue_ticket, "withdrawAttempt": candidate.withdraw,
     "finishAttempt": candidate.finish,
     "getReport": reports.get_report, "listTurns": reports.list_turns, "recordDecision": reports.record_decision,
+    "getAnalytics": metrics.get_analytics, "getTimings": metrics.get_timings,
 }

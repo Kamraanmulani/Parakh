@@ -73,6 +73,8 @@ async def apply(db, attempt_id: str, *, txn, reason: str, retention_days: int, e
     if epoch is not None and epoch != attempt["epoch"]:
         raise ApiError(409, "STALE_EPOCH", "This session moved on. Reload it.")
 
+    lease = attempt.get("lease")
+    connected = bool(lease and lease["until"] > now)  # was anyone there when it ended
     deadline = attempt.get("deadlineAt")
     if deadline and deadline <= now:
         reason, now = "deadline", deadline
@@ -80,7 +82,7 @@ async def apply(db, attempt_id: str, *, txn, reason: str, retention_days: int, e
     turns = await db["turns"].find({"attemptId": attempt_id}, session=txn).sort("ordinal", 1).to_list()
     seq = attempt.get("lastSeq", 0) + 1
     changes = {
-        "status": "completed", "endedAt": now, "endReason": reason,
+        "status": "completed", "endedAt": now, "endReason": reason, "endedConnected": connected,
         "snapshot": _manifest(attempt, turns, seq),
         "evaluation": {"state": "queued", "tries": 0, "runAfter": now},
         "purgeAt": now + timedelta(days=retention_days),

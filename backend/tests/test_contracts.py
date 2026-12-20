@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from pydantic import TypeAdapter, ValidationError
 
 from app.api.contracts import ROUTES
+from app.api.handlers import HANDLERS
 from app.config import Settings
 from app.export_contracts import ROOT, artifacts, orphans
 from app.main import create_app
@@ -134,7 +135,8 @@ def test_envelope_and_projection_negatives():
         parse_event(" " * 16385, direction="client")
 
 
-def test_placeholders_fail_closed():
+def test_placeholders_fail_closed(monkeypatch):
+    monkeypatch.delitem(HANDLERS, "getAnalytics")  # every route is built now: stand one up as unbuilt
     local = create_app(Settings(_env_file=None, app_env="local", provider_mode="fixture"))
     with TestClient(local) as client:
         assert client.get("/api/v1/analytics").status_code == 503

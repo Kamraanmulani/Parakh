@@ -43,7 +43,7 @@ async def test_request_is_strict_tool_free_and_not_stored():
 
 
 @pytest.mark.parametrize(("response", "code"), [
-    (httpx.Response(429, json={}), "unavailable"),
+    (httpx.Response(429, json={}), "throttled"),
     (httpx.Response(200, text="not json"), "unavailable"),
     (httpx.Response(200, json=completed(status="incomplete")), "incomplete"),
     (httpx.Response(200, json=completed({"type": "refusal", "refusal": "no"})), "refused"),

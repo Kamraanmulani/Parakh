@@ -7,6 +7,7 @@ import uuid
 from app.db.seeds import NS
 from app.interview import prompts
 from app.interview.graph import Plan, Snapshot
+from app.providers.usage import METER
 
 
 class SessionStore:
@@ -46,6 +47,9 @@ class SessionStore:
             "promptVersion": prompts.PROMPT_VERSION, "source": plan.source, "fallback": plan.fallback,
             "generation": session.generation + 1 if plan.text else session.generation,
             "telemetry": {"decisionMs": plan.decision_ms}}
+        used = METER.get() or {}
+        if used:
+            extra["usage"] = dict(used)
         if plan.text and not plan.turn_id:
             extra["spoken"] = plan.text
         turn_update = None

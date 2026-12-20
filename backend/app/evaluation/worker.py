@@ -19,6 +19,7 @@ from app.db.seeds import NS
 from app.domain.completion import digest_of
 from app.evaluation import citations, grader, scoring, verifier
 from app.providers.openai import DecisionError, respond
+from app.providers.usage import METER
 from app.worker.claims import RUN_LIMIT_S, fail_job, held
 
 log = logging.getLogger("app.evaluation")
@@ -254,6 +255,8 @@ async def run_job(client, db, job: dict, model: Model | None, *, limit_s: float 
     """`evaluate` within the run limit. Failures go back to the queue or to manual review."""
     attempt_id, claim_id, tries = job["_id"], job["evaluation"]["claimId"], job["evaluation"]["tries"]
     code, retry = "EVALUATION_FAILED", True
+    spent: dict = {}
+    METER.set(spent)
     try:
         async with asyncio.timeout(limit_s):
             return await evaluate(client, db, job, model)
@@ -269,6 +272,12 @@ async def run_job(client, db, job: dict, model: Model | None, *, limit_s: float 
         code = "MODEL_OUTPUT_INVALID"
     except Exception as exc:  # noqa: BLE001  # any other fault is bounded by the retry cap
         log.error("evaluation %s", type(exc).__name__)
+    finally:
+        if spent:
+            names = {"llmCalls": "evalCalls", "inputTokens": "evalInputTokens", "outputTokens": "evalOutputTokens"}
+            await db["attempts"].update_one(
+                {"_id": attempt_id, "suppressed": {"$ne": True}},
+                {"$inc": {f"usage.{names[k]}": v for k, v in spent.items()}})
     log.warning("evaluation failed code=%s try=%s", code, tries)
     await fail_job(db, attempt_id, claim_id, code, retry=retry, tries=tries)
     return False

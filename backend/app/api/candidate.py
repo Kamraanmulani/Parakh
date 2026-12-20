@@ -103,11 +103,14 @@ async def issue_ticket(request: Request, id: UUID, body: m.TicketInput, **_) -> 
     state = request.app.state
     attempt_id = _own(request, id)
     state.limiter.hit(f"ticket:{attempt_id}", TICKETS_PER_ATTEMPT, WINDOW_S)
-    await completion.expire_if_due(
+    attempt = await completion.expire_if_due(
         state.mongo, state.db, await load_active(state.db, attempt_id), state.settings.retention_days)
     ticket, expires, epoch = await tickets.issue(
         state.mongo, state.db, state.settings, request.state.session,
         client_id=str(body.clientId), last_epoch=body.lastEpoch, takeover=body.takeover)
+    if attempt.get("startedAt"):  # asking again after the start is a reconnect attempt
+        await state.db["attempts"].update_one(
+            {"_id": attempt_id}, {"$push": {"reconnectAt": {"$each": [datetime.now(UTC)], "$slice": -100}}})
     return m.Ticket(ticket=ticket, expiresAt=expires, expectedEpoch=epoch)
 
 
