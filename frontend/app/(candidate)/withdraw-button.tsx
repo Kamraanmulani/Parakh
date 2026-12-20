@@ -11,11 +11,14 @@ import { withdraw } from "@/lib/candidate";
 export function WithdrawButton({
   attemptId,
   onConfirm,
+  onUnconfirmed,
   onWithdrawn,
 }: {
   attemptId: string;
   /** Runs as soon as the choice is confirmed, before the server answers. */
   onConfirm?: () => void;
+  /** The server did not confirm: nothing may claim the interview was withdrawn. */
+  onUnconfirmed?: () => void;
   onWithdrawn: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -29,7 +32,10 @@ export function WithdrawButton({
     setFailure(null);
     const result = await withdraw(attemptId, key);
     setBusy(false);
-    if (!result.ok) return setFailure(result);
+    if (!result.ok) {
+      onUnconfirmed?.();
+      return setFailure(result);
+    }
     dialog.current?.close();
     onWithdrawn();
   }
@@ -43,7 +49,12 @@ export function WithdrawButton({
       <dialog ref={dialog} className="dlg" aria-labelledby="withdraw-title">
         <h2 id="withdraw-title">Withdraw from this interview?</h2>
         <p>Your interview is hidden from reviewers at once and deleted. This cannot be undone.</p>
-        {failure && <ErrorPanel failure={failure} />}
+        {failure && (
+          <>
+            <p role="status">Withdrawal is not confirmed. Try again.</p>
+            <ErrorPanel failure={failure} />
+          </>
+        )}
         <div className="f fw g3">
           <Button autoFocus onClick={() => dialog.current?.close()}>
             Keep my interview

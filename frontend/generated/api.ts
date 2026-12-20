@@ -84,10 +84,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Endpoint
-         * @description Contract placeholder; local development only. Returns 503 until implemented.
-         */
+        /** Endpoint */
         post: operations["finishAttempt"];
         delete?: never;
         options?: never;

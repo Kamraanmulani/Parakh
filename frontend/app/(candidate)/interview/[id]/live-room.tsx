@@ -39,7 +39,7 @@ const LINE_TAG: Record<Line["status"], string> = {
   provisional: "Provisional · may change",
   saved: "Saved",
   shortened: "Saved · shown shortened",
-  unsaved: "Not saved",
+  unsaved: "Not confirmed as saved",
 };
 
 function Countdown({ deadline, budgetS }: { deadline: number | null; budgetS: number }) {
@@ -109,7 +109,7 @@ export default function LiveRoom({ snapshot, onWithdrawn }: { snapshot: Snapshot
   const answerable =
     live && !!state.prompt && !state.awaiting && state.prompt.kind !== "opening" && state.prompt.kind !== "closing";
   const joining = state.transport === "connecting" || state.transport === "reconnecting";
-  const started = state.transport !== "idle" || !!state.stopped;
+  const started = state.transport !== "idle" || !!state.stopped || state.ending;
   const status = roomStatus(state);
   const asked = state.notice?.action === "confirm_end";
 
@@ -411,7 +411,12 @@ export default function LiveRoom({ snapshot, onWithdrawn }: { snapshot: Snapshot
         </div>
       </dialog>
 
-      <WithdrawButton attemptId={snapshot.attemptId} onConfirm={interview.leave} onWithdrawn={onWithdrawn} />
+      <WithdrawButton
+        attemptId={snapshot.attemptId}
+        onConfirm={interview.leave}
+        onUnconfirmed={interview.withdrawUnconfirmed}
+        onWithdrawn={onWithdrawn}
+      />
     </>
   );
 }

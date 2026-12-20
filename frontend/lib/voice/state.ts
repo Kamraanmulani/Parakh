@@ -35,6 +35,8 @@ export interface RoomState {
   notice: Notice | null;
   soundBlocked: boolean;
   takeover: boolean;
+  /** The candidate confirmed the end and the service has not answered yet. */
+  ending: boolean;
   /** Why the room stopped: shown instead of the controls. */
   stopped: { code: string; message: string; retry: boolean } | null;
 }
@@ -53,6 +55,7 @@ export const initialRoom: RoomState = {
   notice: null,
   soundBlocked: false,
   takeover: false,
+  ending: false,
   stopped: null,
 };
 
@@ -61,6 +64,9 @@ export type RoomAction =
   | { type: "server"; event: ServerEvent; now: number }
   | { type: "stopped"; code: string; message: string; retry: boolean; terminal?: boolean }
   | { type: "takeover" }
+  /** The connection dropped and another is on its way. */
+  | { type: "lost" }
+  | { type: "ending" }
   | { type: "capture"; capture: Capture }
   | { type: "playout"; playout: Playout }
   | { type: "speaking"; speaking: boolean }
@@ -88,6 +94,7 @@ function halt(state: RoomState, transport: Transport): RoomState {
     warning: null,
     notice: null,
     soundBlocked: false,
+    ending: false,
     lines: discarded(state.lines),
   };
 }
@@ -95,7 +102,9 @@ function halt(state: RoomState, transport: Transport): RoomState {
 function fromServer(state: RoomState, event: ServerEvent, now: number): RoomState {
   switch (event.type) {
     case "ready": {
-      const { activePrompt, deadlineAt, serverNow } = event.body;
+      const { activePrompt, deadlineAt, serverNow, lastCommittedTurnId } = event.body;
+      // Saved before the connection dropped, but never shown here. Its words are not guessed.
+      const restored = !!lastCommittedTurnId && !state.lines.some((l) => l.key === lastCommittedTurnId);
       const prompt = activePrompt && {
         turnId: activePrompt.turnId,
         text: activePrompt.text,
@@ -106,7 +115,11 @@ function fromServer(state: RoomState, event: ServerEvent, now: number): RoomStat
         transport: "ready",
         stopped: null,
         takeover: false,
-        notice: null,
+        ending: false,
+        notice: restored
+          ? { code: "RESTORED", message: "Your progress was restored. Your last answer is saved.", action: null }
+          : null,
+        awaiting: restored && !prompt,
         prompt: prompt ?? state.prompt,
         lines: prompt
           ? upsert(state.lines, { key: prompt.turnId, who: "ai", text: prompt.text, status: "asked" })
@@ -176,7 +189,17 @@ function fromServer(state: RoomState, event: ServerEvent, now: number): RoomStat
 export function roomReducer(state: RoomState, action: RoomAction): RoomState {
   switch (action.type) {
     case "connecting":
-      return { ...state, transport: action.again ? "reconnecting" : "connecting", stopped: null, takeover: false };
+      return {
+        ...state,
+        transport: action.again ? "reconnecting" : "connecting",
+        stopped: null,
+        takeover: false,
+        ending: false,
+      };
+    case "lost":
+      return { ...halt(state, "reconnecting"), stopped: null, takeover: false };
+    case "ending":
+      return { ...halt(state, "idle"), stopped: null, takeover: false, ending: true };
     case "server":
       return fromServer(state, action.event, action.now);
     case "stopped":
@@ -211,6 +234,7 @@ export interface Status {
 export function roomStatus(s: RoomState): Status {
   const say = (title: string, detail: string, orb: Status["orb"] = "still"): Status => ({ title, detail, orb });
   if (s.stopped) return say("The interview is paused", "Your microphone is off.");
+  if (s.ending) return say("Ending the interview…", "Your microphone is off.", "think");
   if (s.transport === "terminal") return say("Interview finished", "Your microphone is off.");
   if (s.transport === "reconnecting") return say("Reconnecting…", "Your saved answers are kept.");
   if (s.transport !== "ready") {

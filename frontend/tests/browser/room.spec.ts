@@ -78,11 +78,10 @@ test("one socket opens on the click, gets a ticket off the URL and shows the ser
   const stored = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
   expect(stored).not.toContain(asked!.slice(0, 20));
 
-  // Ending is not built on the server yet: the page must say so instead of showing a receipt.
+  // The receipt appears only once the server confirms the end.
   await button(page, "End interview").click();
   await button(page, "Yes, end interview").click();
-  await expect(page.getByText("Ending was not confirmed")).toBeVisible();
-  await expect(page.getByText("Mic off", { exact: true })).toBeVisible();
+  await expect(title(page, "Your interview is complete")).toBeVisible();
 });
 
 test("a bad ticket is refused and no audio ever leaves", async ({ page, browser }) => {

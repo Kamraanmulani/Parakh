@@ -22,8 +22,9 @@ if (!["capture", "playback"].every((name) => existsSync(`public/worklets/${name}
   console.error("A worklet was not built.");
   process.exit(1);
 }
-const browser = [...files(".next/static"), ...files("public")];
-const all = [...browser, ...files(".next/server")];
+const dist = process.env.NEXT_DIST_DIR ?? ".next";
+const browser = [...files(`${dist}/static`), ...files("public")];
+const all = [...browser, ...files(`${dist}/server`)];
 const hits = [...matching(all, localOnly), ...matching(browser, serverOnly)];
 if (hits.length) {
   console.error("Content that must not ship:\n" + hits.join("\n"));

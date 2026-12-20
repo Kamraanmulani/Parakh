@@ -11,6 +11,12 @@ import { level, SpeechDetector } from "./vad";
 
 /** About two seconds of frames that could not be sent. */
 const STALLED_FRAMES = 60;
+/** Waits before automatic reconnects; the last one repeats. */
+const BACKOFF_MS = [250, 500, 1000, 2000, 5000];
+/** After this many failed reconnects in a row the candidate is asked to press the button. */
+const MAX_RECONNECTS = 8;
+/** Looks for the server's confirmation of an interview that ended without telling us. */
+const CONFIRM_MS = [0, 500, 1000, 2000, 4000];
 
 export interface Services {
   snapshot(attemptId: string): Promise<
@@ -34,6 +40,8 @@ export interface ControllerOptions {
   /** The server has confirmed the interview is over. */
   onCompleted: () => void;
   now?: () => number;
+  /** 0..1, spreads the reconnects of many browsers. */
+  random?: () => number;
 }
 
 interface Speech {
@@ -65,6 +73,15 @@ export function createInterview(options: ControllerOptions) {
   let ack = 0;
   let deadline: ReturnType<typeof setTimeout> | undefined;
   let finishKey: string | null = null;
+  let finishEpoch = -1;
+  let ending = false;
+  let completed = false;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  let reconnects = 0;
+  let waitingForNetwork = false;
+  let endsAt: number | null = null; // the server's deadline on the local clock
+  let drainMs = 0;
+  const random = options.random ?? Math.random;
 
   const playing = () => speech !== null && !speech.done;
 
@@ -72,6 +89,9 @@ export function createInterview(options: ControllerOptions) {
     run++;
     busy = false;
     clearTimeout(deadline);
+    clearTimeout(retry);
+    retry = undefined;
+    waitingForNetwork = false;
     if (connection) {
       epoch = connection.epoch;
       ack = connection.ack;
@@ -87,6 +107,47 @@ export function createInterview(options: ControllerOptions) {
   function stop(code: string, message: string, retry: boolean, terminal = false) {
     teardown();
     dispatch({ type: "stopped", code, message, retry, terminal });
+  }
+
+  function complete() {
+    if (completed) return;
+    completed = true;
+    teardown();
+    options.onCompleted();
+  }
+
+  /** The interview is over as far as this tab knows: show the receipt only once the server agrees. */
+  async function confirm() {
+    const mine = run;
+    for (const wait of CONFIRM_MS) {
+      if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+      if (mine !== run) return;
+      const snapshot = await services.snapshot(attemptId);
+      if (mine !== run) return;
+      if (snapshot.ok && snapshot.data.status === "completed") return complete();
+    }
+  }
+
+  function expire() {
+    stop("DEADLINE_PASSED", "The interview time has ended.", false, true);
+    void confirm();
+  }
+
+  function armDeadline() {
+    clearTimeout(deadline);
+    if (endsAt !== null) deadline = setTimeout(expire, Math.max(0, endsAt - now()));
+  }
+
+  /** The link dropped. Release everything, then try again with a fresh ticket. */
+  function lose(code: string, message: string, serverMs = 0) {
+    teardown();
+    if (endsAt !== null && now() >= endsAt) return expire();
+    if (reconnects >= MAX_RECONNECTS) return stop(code, message, true);
+    dispatch({ type: "lost" });
+    armDeadline();
+    const step = BACKOFF_MS[Math.min(reconnects++, BACKOFF_MS.length - 1)]!;
+    const jittered = Math.min(step * (0.8 + random() * 0.4), BACKOFF_MS.at(-1)!);
+    retry = setTimeout(() => void join(false, true), Math.max(serverMs, jittered));
   }
 
   const capture = () => (micLost ? "unavailable" : muted ? "muted" : "listening");
@@ -163,7 +224,7 @@ export function createInterview(options: ControllerOptions) {
 
   function onFrame(frame: ArrayBuffer) {
     const link = connection;
-    if (!link?.ready || muted || micLost) return;
+    if (!link?.ready || muted || micLost || ending) return;
     const hint = (type: Extract<ClientType, "speech.start" | "speech.stop">) =>
       link.send(type, { streamId, sampleIndex: nextFrame * INPUT_SAMPLES });
     const signal = detector.push(level(new Int16Array(frame, PREFIX_BYTES)), playing());
@@ -183,12 +244,14 @@ export function createInterview(options: ControllerOptions) {
     stamp.setUint32(0, streamId);
     stamp.setUint32(4, nextFrame++); // a frame that is not sent still counts, so the gap shows
     stalled = link.sendAudio(frame) ? 0 : stalled + 1;
-    if (stalled >= STALLED_FRAMES) stop("SLOW_NETWORK", "The network is too slow to carry your voice.", true);
+    if (stalled >= STALLED_FRAMES) lose("SLOW_NETWORK", "The network is too slow to carry your voice.");
   }
 
   // -- events --------------------------------------------------------------------
 
   function onEvent(event: ServerEvent) {
+    // While ending, only the last saved answer and the receipt still matter.
+    if (ending && !["answer.committed", "completed", "ping"].includes(event.type)) return;
     dispatch({ type: "server", event, now: now() });
     switch (event.type) {
       case "ready": {
@@ -199,13 +262,12 @@ export function createInterview(options: ControllerOptions) {
         promptId = event.body.activePrompt?.turnId ?? promptId;
         dispatch({ type: "capture", capture: capture() });
         if (muted) connection?.send("mute", { muted });
-        if (event.body.deadlineAt) {
-          const left = Date.parse(event.body.deadlineAt) - Date.parse(event.body.serverNow);
-          deadline = setTimeout(
-            () => stop("DEADLINE_PASSED", "The interview time has ended.", false, true),
-            Math.max(0, left),
-          );
-        }
+        reconnects = 0;
+        drainMs = 0;
+        endsAt = event.body.deadlineAt
+          ? now() + Math.max(0, Date.parse(event.body.deadlineAt) - Date.parse(event.body.serverNow))
+          : null;
+        armDeadline();
         break;
       }
       case "question":
@@ -223,31 +285,53 @@ export function createInterview(options: ControllerOptions) {
       case "audio.cancel":
         if (speech?.generation === event.body.generation) void cut("abandoned");
         break;
+      case "draining":
+        drainMs = event.body.retryAfterMs;
+        break;
       case "completed":
-        teardown();
-        options.onCompleted();
+        complete();
         break;
     }
   }
 
   function onClose({ error, code }: Closed) {
-    const terminal = error?.code === "DEADLINE_PASSED" || error?.code === "ATTEMPT_CLOSED";
-    stop(
-      error?.code ?? `CLOSE_${code}`,
-      error?.message ?? (code === 1012 ? "The service is restarting." : "The connection was lost."),
-      !terminal,
-      terminal,
-    );
+    if (ending) return; // the finish request is the authority now
+    const reason = error?.code ?? `CLOSE_${code}`;
+    const message =
+      error?.message ?? (code === 1012 ? "The service is restarting." : "The connection was lost.");
+    if (reason === "DEADLINE_PASSED") return expire();
+    if (reason === "ATTEMPT_CLOSED") {
+      stop(reason, message, false, true);
+      return void confirm();
+    }
+    // Another tab or server owns it now, or the two sides disagree: never fight for it unasked.
+    const mistake =
+      reason === "STALE_EPOCH" ||
+      reason === "PROTOCOL_ERROR" ||
+      (error ? !error.retryable : code === 1008 || code === 1009);
+    if (mistake) return stop(reason, message, true);
+    lose(reason, message, code === 1012 ? drainMs : 0);
   }
 
   // -- commands --------------------------------------------------------------------
 
-  async function join(takeover = false) {
-    if (busy || connection) return;
+  /** `again` marks an automatic reconnect, whose temporary failures are retried. */
+  async function join(takeover = false, again = false) {
+    if (busy || connection || ending || completed) return;
+    if (!again) {
+      clearTimeout(retry);
+      reconnects = 0;
+    }
+    retry = undefined;
+    waitingForNetwork = false;
     busy = true;
     const mine = ++run;
     const stale = () => mine !== run;
-    dispatch({ type: "connecting", again: epoch > 0 });
+    dispatch({ type: "connecting", again: again || epoch > 0 });
+    const refused = (result: { code: string; message: string; retryable: boolean; retryAfterMs: number | null }) => {
+      if (again && result.retryable) return lose(result.code, result.message, result.retryAfterMs ?? 0);
+      stop(result.code, result.message, true);
+    };
     try {
       // First, while the click that asked for this still counts as a user gesture.
       let opened: Media;
@@ -276,13 +360,10 @@ export function createInterview(options: ControllerOptions) {
       for (let tries = 0; ; tries++) {
         const snapshot = await services.snapshot(attemptId);
         if (stale()) return;
-        if (!snapshot.ok) return stop(snapshot.code, snapshot.message, true);
+        if (!snapshot.ok) return refused(snapshot);
         const { allowedActions, status, lastSeq } = snapshot.data;
         if (!allowedActions.includes("start") && !allowedActions.includes("resume")) {
-          if (status === "completed") {
-            teardown();
-            return options.onCompleted();
-          }
+          if (status === "completed") return complete();
           return stop("NOT_AVAILABLE", "This interview cannot be joined now.", false);
         }
         const ticket = await services.ticket(attemptId, {
@@ -295,7 +376,8 @@ export function createInterview(options: ControllerOptions) {
         const moved = ticket.ok ? ticket.data.expectedEpoch !== snapshot.data.epoch : ticket.code === "STALE_EPOCH";
         if (moved && tries === 0) continue;
         if (!ticket.ok) {
-          if (ticket.code !== "TAKEOVER_REQUIRED") return stop(ticket.code, ticket.message, true);
+          if (ticket.code === "DEADLINE_PASSED") return expire();
+          if (ticket.code !== "TAKEOVER_REQUIRED") return refused(ticket);
           teardown();
           return dispatch({ type: "takeover" });
         }
@@ -325,25 +407,62 @@ export function createInterview(options: ControllerOptions) {
   }
 
   async function finish() {
+    if (ending || completed) return;
+    ending = true;
+    clearTimeout(retry);
+    retry = undefined;
+    // Capture stops the moment the choice is confirmed. A live socket stays open so the server
+    // can save what it already recognized and send the receipt.
+    if (!connection?.ready) teardown();
+    media?.close();
+    media = null;
+    speech = null;
+    detector.reset();
+    dispatch({ type: "ending" });
     const known = connection?.epoch ?? epoch;
-    teardown(); // capture stops the moment the choice is confirmed
-    dispatch({ type: "left" });
+    if (finishEpoch !== known) {
+      finishEpoch = known;
+      finishKey = null;
+    }
     finishKey ??= crypto.randomUUID();
     const result = await services.finish(attemptId, known, finishKey);
-    if (result.ok) return options.onCompleted();
+    ending = false;
+    if (result.ok) return complete();
+    if (completed) return;
     if (result.kind === "api" && !result.retryable) finishKey = null;
-    dispatch({
-      type: "stopped",
-      code: "FINISH_UNCONFIRMED",
-      message: "Ending was not confirmed by the service. Your saved answers are kept.",
-      retry: true,
-    });
+    stop(
+      "FINISH_UNCONFIRMED",
+      result.code === "STALE_EPOCH"
+        ? "Ending was not confirmed: this interview moved to another tab or connection. Return to it to end it."
+        : "Ending was not confirmed by the service. Your saved answers are kept.",
+      true,
+    );
+  }
+
+  /** The browser says the network is gone: stop capture now instead of waiting to notice. */
+  function offline() {
+    if (ending || completed || (!connection && !retry && !busy) || (!connection && epoch === 0)) return;
+    teardown();
+    waitingForNetwork = true;
+    dispatch({ type: "lost" });
+    armDeadline();
+  }
+
+  function online() {
+    if (!waitingForNetwork) return;
+    reconnects = 0;
+    void join(false, true);
   }
 
   return {
     join,
     leave,
     finish,
+    offline,
+    online,
+    /** A withdrawal that the service did not confirm. The microphone stays off. */
+    withdrawUnconfirmed: () =>
+      stop("WITHDRAW_UNCONFIRMED", "Withdrawal was not confirmed by the service. Your microphone is off.", true),
     interrupt: () => void cut("manual"),
     control(type: "repeat" | "clarify" | "skip") {
       if (promptId) connection?.send(type, { turnId: promptId });

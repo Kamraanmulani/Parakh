@@ -27,8 +27,12 @@ export function useInterviewSession(attemptId: string) {
 
   useEffect(() => {
     window.addEventListener("pagehide", interview.leave);
+    window.addEventListener("offline", interview.offline);
+    window.addEventListener("online", interview.online);
     return () => {
       window.removeEventListener("pagehide", interview.leave);
+      window.removeEventListener("offline", interview.offline);
+      window.removeEventListener("online", interview.online);
       interview.leave();
     };
   }, [interview]);
