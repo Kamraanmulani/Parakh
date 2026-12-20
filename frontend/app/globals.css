@@ -68,6 +68,7 @@ dialog::backdrop {
   background: rgba(18, 22, 28, 0.5);
 }
 dialog.drawer-d {
+  width: min(520px, 100%); /* or the long invite link widens it past the panel */
   position: fixed;
   inset: 0 0 0 auto;
   height: 100%;

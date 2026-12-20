@@ -67,6 +67,9 @@ test("two invitations stay on the original role after it is copied, and one can 
     await expect(drawer(page).getByRole("button", { name: `Revoke invitation for ${name}` })).toBeVisible();
     links.push((await page.getByTestId("share-url").textContent())!);
   }
+  // The long link must not stretch the dialog past its panel and leave a blank strip.
+  const dialogBox = (await drawer(page).boundingBox())!;
+  expect(dialogBox.width).toBe((await page.locator(".dpanel").boundingBox())!.width);
   expect(new Set(links).size).toBe(2);
   for (const link of links) expect(link).toMatch(/^http:\/\/localhost:3100\/join#invite=[\w-]{20,}$/);
   await drawer(page).getByRole("button", { name: "Copy link" }).click();
