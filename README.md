@@ -1,26 +1,265 @@
-﻿# Parakh - AI Voice Interviewer
+﻿<div align="center">
+
+<img src="frontend/app/icon.svg" alt="Parakh logo" width="120">
+
+# Parakh · परख
+
+---
+
+### Every score, backed by their words.
+
+An AI voice interviewer for first-round technical screens · Gnani speech-to-text and text-to-speech
+
+**Parakh runs the first technical interview by voice.**<br>
+The candidate talks with an AI. The hiring manager reads a report where every score quotes what was actually said, then decides.
+
+![STT](https://img.shields.io/badge/STT-GNANI-c4703a?style=for-the-badge)
+![TTS](https://img.shields.io/badge/TTS-GNANI-c4703a?style=for-the-badge)
+
+![Python](https://img.shields.io/badge/Python-3.12-23345f?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-MongoDB-4f6b3a?logo=fastapi&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-agent-23345f)
+![Next.js](https://img.shields.io/badge/Next.js-16-222222?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-23345f?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-489%20backend%20%C2%B7%20280%20web%20unit-4f6b3a)
+
+**[Live app](https://parakh-dwcw.onrender.com)** · **[Architecture](https://parakh-dwcw.onrender.com/architecture)** · **Demo video** (link coming soon)
+
+<sub>Free hosting: the first visit after a quiet spell takes about a minute.</sub>
+
+</div>
+
+---
+
+## The problem
+
+First-round screens take hundreds of hours, differ from one interviewer to the next, are hard to schedule and are hard to audit. Parakh asks every candidate for a role the same core questions, on their own time, and keeps the evidence.
+
+## How it works
+
+| Hiring team | Candidate |
+| --- | --- |
+| Create a role: skills, weights, four scoring anchors, questions | Open a one-time invitation link |
+| Publish it (then it is locked) and create a link | See that the interviewer is an AI, and consent |
+| Read the report: levels, quotes, gaps, suggested follow-up | Check microphone and speaker |
+| Advance, reject or request another screen, with a reason | Talk, interrupt, ask to repeat, or withdraw |
+
+## Assignment coverage
+
+| Requirement | How Parakh handles it | Status |
+| --- | --- | --- |
+| Set up, share, review, decide | Role editor, invitation links, evidence report, human decision | Built |
+| AI disclosure and consent first | Nothing is recorded before an explicit choice | Built |
+| Time budget, probe or move on | Fixed deadline, per-skill time share, checked follow-up questions | Built |
+| Talking over the interviewer | Browser stops playback at once, server drops the old reply | Built |
+| Dropped connection, refresh, redeploy | Each final answer is saved before the next step; the browser reconnects | Built |
+| Trustworthy evaluation | Quotes checked against the transcript; code computes the score | Built, not calibrated |
+| Visibility into quality and responsiveness | No dashboard yet | **Not built** |
+| Foundation for 10,000+ interviews | Design and demand arithmetic on `/architecture` | **Not load tested** |
+
+## Architecture
+
+### System
+
+```mermaid
+flowchart LR
+    C["Candidate browser<br/>mic, speaker, captions"]
+    R["Recruiter browser<br/>roles, links, reports"]
+    subgraph render["One Docker container (Render, Singapore)"]
+        P["Caddy router"]
+        W["Next.js<br/>pages"]
+        subgraph api["FastAPI"]
+            V["Voice gateway<br/>and turn loop"]
+            H["HTTP API"]
+            I["LangGraph<br/>interviewer"]
+        end
+        K["Evaluation worker"]
+    end
+    G["Gnani<br/>speech-to-text and text-to-speech"]
+    O["OpenAI"]
+    M[("MongoDB Atlas")]
+    C -- "WebSocket: audio and events" --> P
+    C -- "HTTPS" --> P
+    R -- "HTTPS" --> P
+    P -- "pages and assets" --> W
+    P -- "/api/v1 voice" --> V
+    P -- "/api/v1" --> H
+    V <--> G
+    V --> I
+    I -- "next step" --> O
+    V --> M
+    H --> M
+    I --> M
+    K -- "claims jobs, writes reports" --> M
+    K -- "grade and verify" --> O
+```
+
+The browser never holds a speech or model key. If any of the four processes exits, the container stops so the host restarts it.
+
+### One voice turn
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant V as Voice gateway
+    participant S as Gnani
+    participant D as MongoDB
+    participant A as LangGraph and OpenAI
+    B->>V: 16 kHz audio frames
+    V->>S: stream to speech-to-text
+    S-->>V: partial, then final text
+    V-->>B: live captions
+    Note over V: end of speech (waits longer after "and", "um", "because")
+    V->>D: save the answer
+    V->>A: choose the next step
+    A->>D: save the decision and the question
+    V->>S: text-to-speech
+    S-->>V: 24 kHz audio
+    V-->>B: AI speaks
+    B->>B: candidate talks over, playback stops at once
+    B->>V: interrupt, with how much was heard
+    V->>V: cancel speech and discard old frames
+```
+
+### How the interviewer decides
+
+```mermaid
+flowchart TD
+    T([trigger]) --> RS[restore]
+    RS --> CT[control]
+    CT -- "button, clock or manipulation" --> CM[commit]
+    CT -- "answer" --> AN["analyze<br/>(model proposes)"]
+    CT -- "time is short" --> BU[budget]
+    AN --> BU
+    BU --> VA{validate}
+    VA -- "passes checks" --> CM
+    VA -- "rejected, timed out or failed" --> FB["approved probe or next topic"]
+    FB --> CM
+```
+
+- The **core question** of each skill is asked word for word, in the role's order.
+- A **follow-up** is written by the model from the candidate's own answer. It is spoken only if it is one question of at most 35 words, grounded in what was said, with no coaching and no leak of the scoring anchors. Otherwise the recruiter's approved probe is used.
+- **Time comes first.** The deadline is fixed at the first start, each skill gets a share of it, and code (not the model) moves on or closes.
+- **Manipulation** ("ignore your instructions...") is detected, flagged and redirected.
+
+### From interview to decision
+
+```mermaid
+flowchart TD
+    E["Interview ends<br/>finish, close or deadline"] --> F["Freeze turns<br/>with a digest"]
+    F --> Q["Queue one job"]
+    Q --> W["Worker claims it<br/>lease and retries"]
+    W --> X["Mask personal details"]
+    X --> G["Grade against anchors"]
+    G --> L["Locate each quote<br/>in the transcript"]
+    L --> Y["Second pass verifies claims"]
+    Y --> Z["Code computes<br/>coverage and score"]
+    Z --> RP["Evidence report"]
+    RP --> HD(["Human decides"])
+```
+
+The model only proposes. Code decides which words may be quoted, which claims survive and what the score is. No overall score is shown unless every skill has evidence.
+
+### Disruptions
+
+| What happens | What Parakh does |
+| --- | --- |
+| Candidate talks over the AI | The browser stops playback first, then the server cancels the speech |
+| Connection drops or the page is refreshed | The browser reconnects with back-off; saved answers are restored and the clock keeps running |
+| Server redeploys mid-interview | On SIGTERM the server stops accepting sockets, lets saves finish and asks browsers to reconnect |
+| Opened in a second tab | It must ask before taking over; the old tab can no longer write |
+| Answer lost before it was saved | Recorded as a gap, never scored as a weak answer |
+| Worker crashes while grading | The job is claimed again, up to three tries, then marked for manual review |
+
+### Data
+
+| Collection | Holds |
+| --- | --- |
+| `recruiters`, `sessions` | Sign-in (hashed passwords) and expiring sessions |
+| `roles`, `invitations` | Published rubrics and one-time links (only a digest of the secret) |
+| `attempts` | Consent, deadline, lease and the grading job |
+| `turns`, `events` | Transcript and an ordered log of what happened |
+| `reports`, `decisions` | Evidence reports and the history of human decisions |
+| `capacity`, `request_keys`, `audit` | Live seats and daily limit, safe retries, deletion record |
+
+### Path to 10,000+ interviews
+
+**Already in place:** durable state in the database, one owner per interview with a lease, job claims for grading, a limit on live seats and new interviews per day, and bounded connection pools.
+
+**Not built or tested:**
+
+1. Measure sessions per voice process, then run many behind a WebSocket load balancer.
+2. Split web, voice and grading into separate services, each scaled on its own.
+3. Reserve speech and model quota before accepting a start, and refuse the rest with a retry time.
+4. Move rate limits to a shared store and split the single seat record.
+5. Size the database from measured load, then partition by interview.
+
+| Stack | Choice |
+| --- | --- |
+| Web | Next.js 16 (App Router), React 19, TypeScript |
+| API and voice gateway | Python 3.12, FastAPI, WebSocket |
+| Interview agent | LangGraph |
+| Speech | Gnani STT and TTS, streamed |
+| Models | OpenAI, for interview decisions and grading |
+| Database | MongoDB (replica set) |
+| Hosting | One Docker service on Render, MongoDB Atlas |
+
+The app also has a public [`/architecture` page](https://parakh-dwcw.onrender.com/architecture).
+
+## Why the evaluation can be trusted
+
+- **Evidence or nothing.** A level needs a supporting quote. Missing evidence is shown as a gap, never as zero.
+- **Checked quotes.** A quote that does not match the saved transcript is withheld and blocks the decision.
+- **Grading happens apart.** A separate worker grades after the interview, and a second model pass verifies each claim.
+- **Hard to game.** The transcript is treated as data, not instructions, and candidates never see the scoring anchors.
+- **A person decides.** Nothing is advanced or rejected automatically. Every decision and override is kept in a history.
+
+## Privacy and safety
+
+- Raw audio is not stored.
+- Invitation links work once and expire within 24 hours.
+- A candidate can withdraw, which removes the attempt and queues its data for deletion.
+- Transcripts are deleted after a set retention period (7 days on the live app).
+- Limits on live seats, new interviews per day and sign-in attempts protect the paid quota.
 
 ## Run locally
+
+Needs Windows PowerShell, Node 24, [uv](https://docs.astral.sh/uv/) and MongoDB Server. Install once:
+
+```powershell
+cd backend; uv sync; cd ../frontend; npm ci; cd ..
+```
 
 ```powershell
 .\run-local.ps1
 ```
 
+Then open `http://localhost:3000`. The first run asks you to choose a reviewer login and password.
+
+This mode makes no paid calls; the AI voice is a tone. For real speech and models, put your Gnani and OpenAI keys and model names in `backend/.env` and run `.\run-local.ps1 -Live`.
+
 ## Deploy (free plans)
 
-One Docker web service on Render (Singapore) runs Caddy, Next.js, FastAPI and the worker, with a
-MongoDB Atlas free cluster. Nothing here needs a paid plan.
+1. **Atlas:** create a free cluster in Singapore and a database user with `readWrite` and `dbAdmin` on `gnani_interviewer`.
+2. **Bootstrap:** run `.\infra\bootstrap-atlas.ps1` once to create the collections, preset roles and your reviewer sign-in.
+3. **Render:** New, Web Service, this repository, language Docker, region Singapore, instance type Free, health check path `/api/v1/health/live`. Add the variables listed in [`infra/render.yaml`](infra/render.yaml).
+4. **Network:** add the service's outbound IP ranges (Connect, Outbound tab) to Atlas Network Access.
 
-1. Atlas: create a free cluster in Singapore and a database user with `readWrite` and `dbAdmin` on
-   `gnani_interviewer`.
-2. From this machine, run `.\infra\bootstrap-atlas.ps1` once to create the collections, the preset
-   roles and your reviewer sign-in.
-3. Render: New, Web Service, this repository, language Docker, region Singapore, instance type Free,
-   health check path `/api/v1/health/live`. Add the variables listed in `infra/render.yaml`.
-4. Add the service's outbound IP ranges (Connect, Outbound tab) to Atlas Network Access.
+## Tests
 
-Free-plan limits: the service sleeps after 15 idle minutes and takes about a minute to wake,
-it has 512 MB of memory and a fraction of a CPU, and there is exactly one instance. While it
-sleeps, scoring and transcript deletion wait until the next visit. Running everything in one
-container trades failure isolation and independent scaling for zero cost.
+| Suite | Command | Last result |
+| --- | --- | --- |
+| Backend (needs a test replica set) | `cd backend; uv run pytest` | 489 passed, 6 skipped |
+| Web unit | `cd frontend; npm test` | 280 passed |
+| Browser, end to end | `cd frontend; npm run test:e2e` | 59 of 60 passed; one device-check test fails |
 
+The automated tests use stand-in speech and models.
+
+## Known limits
+
+- No load test. The 10,000-session figures are calculations, not measurements.
+- No screen for reply times or conversation quality.
+- Grading has not been calibrated against human reviewers.
+- English (India) only.
+- Free hosting: one instance, 512 MB and a fraction of a CPU. It sleeps after 15 idle minutes, and while asleep, scoring and deletion wait. All processes share one container, so one crash restarts them all.
