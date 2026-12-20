@@ -1,0 +1,7 @@
+node_modules/
+.next/
+public/worklets/
+test-results/
+playwright-report/
+next-env.d.ts
+.next*/
