@@ -22,7 +22,7 @@ The candidate talks with an AI. The hiring manager reads a report where every sc
 ![Next.js](https://img.shields.io/badge/Next.js-16-222222?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-23345f?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-489%20backend%20%C2%B7%20280%20web%20unit-4f6b3a)
+![Tests](https://img.shields.io/badge/tests-502%20backend%20%C2%B7%20287%20web%20unit-4f6b3a)
 
 **[Live app](https://parakh-dwcw.onrender.com)** · **[Architecture](https://parakh-dwcw.onrender.com/architecture)** · **Demo video** (link coming soon)
 
@@ -55,7 +55,7 @@ First-round screens take hundreds of hours, differ from one interviewer to the n
 | Talking over the interviewer | Browser stops playback at once, server drops the old reply | Built |
 | Dropped connection, refresh, redeploy | Each final answer is saved before the next step; the browser reconnects | Built |
 | Trustworthy evaluation | Quotes checked against the transcript; code computes the score | Built, not calibrated |
-| Visibility into quality and responsiveness | No dashboard yet | **Not built** |
+| Visibility into quality and responsiveness | Dashboard quality panel and per-turn timings | Built; live audible wait not yet measured |
 | Foundation for 10,000+ interviews | Design and demand arithmetic on `/architecture` | **Not load tested** |
 
 ## Architecture
@@ -207,6 +207,17 @@ The model only proposes. Code decides which words may be quoted, which claims su
 
 The app also has a public [`/architecture` page](https://parakh-dwcw.onrender.com/architecture).
 
+## Speech and model choices
+
+Gnani provides both speech-to-text and text-to-speech (model and voice names are settings); no other speech provider is used. OpenAI provides interview decisions and grading.
+
+| If this fails | What happens |
+| --- | --- |
+| Speech-to-text | One reconnect, with that answer marked incomplete; then the candidate is told a new screen is needed |
+| Text-to-speech | One retry; if it still fails the browser is told that speech failed |
+| Interview model slow or down | The recruiter's approved probe or the next core question is used |
+| Grading | Retried, up to three tries, then marked for manual review |
+
 ## Why the evaluation can be trusted
 
 - **Evidence or nothing.** A level needs a supporting quote. Missing evidence is shown as a gap, never as zero.
@@ -218,6 +229,7 @@ The app also has a public [`/architecture` page](https://parakh-dwcw.onrender.co
 ## Privacy and safety
 
 - Raw audio is not stored.
+- Audio goes to Gnani for transcription. Answer text goes to OpenAI with response storage turned off; personal details are masked before grading, not during the live interview.
 - Invitation links work once and expire within 24 hours.
 - A candidate can withdraw, which removes the attempt and queues its data for deletion.
 - Transcripts are deleted after a set retention period (7 days on the live app).
@@ -246,20 +258,38 @@ This mode makes no paid calls; the AI voice is a tone. For real speech and model
 3. **Render:** New, Web Service, this repository, language Docker, region Singapore, instance type Free, health check path `/api/v1/health/live`. Add the variables listed in [`infra/render.yaml`](infra/render.yaml).
 4. **Network:** add the service's outbound IP ranges (Connect, Outbound tab) to Atlas Network Access.
 
+## Settings
+
+Names only; values are set in `backend/.env` locally or in the Render dashboard, never in Git.
+
+`APP_ENV`, `PROVIDER_MODE`, `PUBLIC_ORIGIN`, `MONGODB_URI`, `MONGODB_DB`, `GNANI_API_KEY`, `OPENAI_API_KEY`, `STT_MODEL`, `TTS_MODEL`, `TTS_VOICE`, `LLM_MODEL`, `SUPPORT_CONTACT`, `NOTICE_VERSION`, `MAX_LIVE_SESSIONS`, `DEMO_DAILY_BUDGET`, `RETENTION_DAYS`
+
+The bootstrap step creates the database collections, the two preset roles (2 and 20 minutes) and one reviewer sign-in. Running it again does not overwrite existing data.
+
+## Operating it
+
+- **Roll back:** in Render, pick the last good deploy and choose Rollback.
+- **Database down:** `/api/v1/health/ready` returns 503 and nothing is acknowledged as saved. Check the Atlas cluster and its network access.
+- **Provider throttling:** lower `MAX_LIVE_SESSIONS`, or set `DEMO_DAILY_BUDGET=0` to stop new interviews.
+- **Failed grading:** the job is retried, then the report is marked for manual review.
+- **Backups:** the free cluster has none, so deleted data cannot be restored.
+
 ## Tests
 
 | Suite | Command | Last result |
 | --- | --- | --- |
-| Backend (needs a test replica set) | `cd backend; uv run pytest` | 489 passed, 6 skipped |
-| Web unit | `cd frontend; npm test` | 280 passed |
-| Browser, end to end | `cd frontend; npm run test:e2e` | 59 of 60 passed; one device-check test fails |
+| Backend (needs a test replica set) | `cd backend; uv run pytest` | 502 passed, 6 skipped, with the opt-in load check (`RUN_LOAD_CHECK=1`) |
+| Web unit | `cd frontend; npm test` | 287 passed |
+| Browser, end to end | `cd frontend; npm run test:e2e` | 73 passed |
 
 The automated tests use stand-in speech and models.
 
 ## Known limits
 
-- No load test. The 10,000-session figures are calculations, not measurements.
-- No screen for reply times or conversation quality.
+- One backend test compares a prompt with a local design document that is not in the repository, so it fails on a fresh clone.
+- No hosted load test (only five simulated sessions on a laptop). The 10,000-session figures are calculations, not measurements.
+- Reply-time targets (p95 under 2.5 s to hear a reply, under 250 ms to stop when interrupted) are targets, not measured results.
 - Grading has not been calibrated against human reviewers.
+- Not tested: a 20-minute live interview, speech recognition accuracy across accents and noise, accessibility with a screen reader, and several concurrent live interviews.
 - English (India) only.
 - Free hosting: one instance, 512 MB and a fraction of a CPU. It sleeps after 15 idle minutes, and while asleep, scoring and deletion wait. All processes share one container, so one crash restarts them all.
