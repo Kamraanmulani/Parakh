@@ -125,18 +125,30 @@ sequenceDiagram
 ### How the interviewer decides
 
 ```mermaid
-flowchart TD
-    T([trigger]) --> RS[restore]
-    RS --> CT[control]
-    CT -- "button, clock or manipulation" --> CM[commit]
-    CT -- "answer" --> AN["analyze<br/>(model proposes)"]
-    CT -- "time is short" --> BU[budget]
-    AN --> BU
-    BU --> VA{validate}
-    VA -- "passes checks" --> CM
-    VA -- "rejected, timed out or failed" --> FB["approved probe or next topic"]
-    FB --> CM
+%%{init: {"themeVariables": {"fontSize": "22px"}, "flowchart": {"curve": "linear", "nodeSpacing": 24, "rankSpacing": 22, "padding": 8}}}%%
+flowchart LR
+    T("Trigger") --> RS["<b>restore</b><br/>saved state"]
+    RS --> CT["<b>control</b><br/>rules only"]
+    CT --> AN["<b>analyze</b><br/>model call"]
+    AN --> BU["<b>budget</b><br/>server clock"]
+    BU --> VA["<b>validate</b><br/>code checks"]
+    VA --> CM["<b>commit</b><br/>save, then speak"]
+    CT -. "no model call" .-> CM
+    CT -. "time is short" .-> BU
+    VA -. "rejected" .-> FB["<b>Fallback</b><br/>approved probe<br/>or next topic"]
+    FB -.-> CM
+
+    classDef step fill:#ffffff,stroke:#848d9c,color:#12161c
+    classDef model fill:#e9eefa,stroke:#b9c6ea,color:#12161c
+    classDef save fill:#1e3e9b,stroke:#1e3e9b,color:#ffffff
+    classDef dashed fill:#f9fafc,stroke:#848d9c,color:#12161c,stroke-dasharray:5 4
+    class RS,CT,BU,VA step
+    class AN model
+    class CM save
+    class T,FB dashed
 ```
+
+Dashed paths: a button, time limit or manipulation skips the model; when time is short the model cannot change the next step; a rejected, timed out or failed proposal uses the fallback.
 
 - The **core question** of each skill is asked word for word, in the role's order.
 - A **follow-up** is written by the model from the candidate's own answer. It is spoken only if it is one question of at most 35 words, grounded in what was said, with no coaching and no leak of the scoring anchors. Otherwise the recruiter's approved probe is used.
