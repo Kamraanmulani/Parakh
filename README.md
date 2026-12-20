@@ -158,17 +158,32 @@ Dashed paths: a button, time limit or manipulation skips the model; when time is
 ### From interview to decision
 
 ```mermaid
-flowchart TD
-    E["Interview ends<br/>finish, close or deadline"] --> F["Freeze turns<br/>with a digest"]
-    F --> Q["Queue one job"]
-    Q --> W["Worker claims it<br/>lease and retries"]
-    W --> X["Mask personal details"]
-    X --> G["Grade against anchors"]
-    G --> L["Locate each quote<br/>in the transcript"]
-    L --> Y["Second pass verifies claims"]
-    Y --> Z["Code computes<br/>coverage and score"]
-    Z --> RP["Evidence report"]
-    RP --> HD(["Human decides"])
+flowchart TB
+    subgraph S1["1 · Freeze"]
+        direction LR
+        E(["<b>Interview ends</b><br/>finish, close or deadline"]) --> F["<b>Freeze turns</b><br/>with a digest"] --> Q["<b>Queue</b><br/>one job"]
+    end
+    subgraph S2["2 · Grade and check"]
+        direction LR
+        W["<b>Worker</b><br/>lease, retries"] --> X["<b>Mask</b><br/>personal details"] --> G["<b>Grade</b><br/>against anchors"] --> L["<b>Locate</b><br/>each quote"] --> Y["<b>Verify</b><br/>second pass"]
+    end
+    subgraph S3["3 · Decide"]
+        direction LR
+        Z["<b>Score</b><br/>computed by code"] --> RP["<b>Evidence report</b><br/>quotes and gaps"] --> HD(["<b>Human decides</b>"])
+    end
+    S1 ==> S2 ==> S3
+
+    classDef step fill:#ffffff,stroke:#848d9c,color:#12161c
+    classDef model fill:#e9eefa,stroke:#b9c6ea,color:#12161c
+    classDef save fill:#1e3e9b,stroke:#1e3e9b,color:#ffffff
+    classDef dashed fill:#f9fafc,stroke:#848d9c,color:#12161c,stroke-dasharray:5 4
+    class F,Q,W,X,L,Z,RP step
+    class G,Y model
+    class HD save
+    class E dashed
+    style S1 fill:#f9fafc,stroke:#d5d9e2
+    style S2 fill:#f9fafc,stroke:#d5d9e2
+    style S3 fill:#f9fafc,stroke:#d5d9e2
 ```
 
 The model only proposes. Code decides which words may be quoted, which claims survive and what the score is. No overall score is shown unless every skill has evidence.
