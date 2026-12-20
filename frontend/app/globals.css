@@ -1,0 +1,82 @@
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+/* Unlayered on purpose: the design's component classes win over utilities. */
+@import "./design.css";
+
+body.app {
+  margin: 0;
+  min-height: 100vh;
+}
+.skip {
+  position: absolute;
+  left: 8px;
+  top: -100px;
+  z-index: 50;
+  padding: 8px 12px;
+  background: var(--surface);
+}
+.skip:focus {
+  top: 8px;
+}
+main:focus {
+  outline: none;
+}
+.fixture {
+  padding: 8px 16px;
+  background: var(--bad);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center;
+}
+.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 0;
+}
+textarea.inp {
+  min-height: 88px;
+  resize: vertical;
+}
+.tbl .tr > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Native <dialog> versions of the design's drawer and confirmation. */
+dialog.drawer-d,
+dialog.dlg {
+  color: var(--ink);
+  font: inherit;
+}
+dialog::backdrop {
+  background: rgba(18, 22, 28, 0.5);
+}
+dialog.drawer-d {
+  position: fixed;
+  inset: 0 0 0 auto;
+  height: 100%;
+  max-height: 100%;
+  max-width: 100%;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+dialog.dlg {
+  margin: 140px auto auto;
+}
+.skip.sr:focus {
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+}
+
+/* The room needs its full 680px column; the other candidate steps stay narrow. */
+.page.narrow:has(.rm-col) { max-width: 760px; }
+/* A focused control must not sit under the sticky control bar. */
+html:has(.rm-barw) { scroll-padding-bottom: 170px; }
