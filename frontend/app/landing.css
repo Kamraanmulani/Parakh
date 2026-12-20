@@ -73,10 +73,10 @@
 .l-card .ic { color: var(--ai); }
 
 /* ---- Two tracks ---- */
-.l-track { padding: 24px; background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--tone); border-radius: 16px; }
+.l-track { padding: 24px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
 .l-track.ai { --tone: var(--ai); --tint: var(--ai-t); }
 .l-track.you { --tone: var(--you); --tint: var(--you-t); }
-.l-track h3 { color: var(--tone); margin-bottom: 16px; }
+.land .l-track h3 { color: var(--tone); margin-bottom: 18px; }
 .land .l-track ol { counter-reset: step; }
 .l-track li { position: relative; counter-increment: step; display: flex; flex-direction: column; padding: 0 0 22px 48px; }
 .l-track li:last-child { padding-bottom: 0; }
@@ -95,8 +95,8 @@
 .l-int-state { font-size: 20px; line-height: 28px; font-weight: 700; }
 .l-int-sub { font-size: 15px; color: var(--muted); }
 .l-int-body { align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 200px; text-align: left; }
-.l-int-text { padding: 14px 16px; border: 1px solid var(--ai-l); border-left: 4px solid var(--ai); border-radius: 14px; background: var(--ai-t); font-size: 16px; line-height: 26px; }
-.l-int.you .l-int-text { border-color: var(--you-l); border-left-color: var(--you); background: var(--you-t); }
+.l-int-text { padding: 14px 16px; border: 1px solid var(--ai-l); border-radius: 14px; background: var(--ai-t); font-size: 16px; line-height: 26px; }
+.l-int.you .l-int-text { border-color: var(--you-l); background: var(--you-t); }
 .land .l-int-log { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .l-int-log li { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; animation: l-in 0.35s both; }
 .l-int-log li::before { content: "✓ "; color: var(--ok); font-weight: 700; }
