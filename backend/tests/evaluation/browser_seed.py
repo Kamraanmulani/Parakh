@@ -69,6 +69,23 @@ async def evaluate(settings, attempt_id: str, model) -> None:
         await mongo.close()
 
 
+def grade_live(data):
+    """For an interview taken in the browser: rate what holds the spoken sentence, abstain elsewhere."""
+    ratings = []
+    for criterion in data["criteria"]:
+        said = [t["turnId"] for t in criterion["candidateTurns"] if "five minutes" in t["text"]]
+        cid = criterion["criterionId"]
+        ratings.append(rating(cid, 1, [(said[0], "expires every five minutes")]) if said
+                       else rating(cid, None, gaps=["Not asked."]))
+    return {"ratings": ratings}
+
+
+def grade_attempt(attempt_id: str) -> None:
+    """`grade <attemptId>`: run the real worker code, with the scripted model, on one finished interview."""
+    settings = make_test_settings().model_copy(update={"mongodb_timeout_ms": 5000})
+    asyncio.run(evaluate(settings, attempt_id, Scripted(grade_live)))
+
+
 def main(kind: str) -> None:
     settings = make_test_settings().model_copy(update={"mongodb_timeout_ms": 5000})
     client = MongoClient(TEST_URI, tz_aware=True)
@@ -96,4 +113,4 @@ def main(kind: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    grade_attempt(sys.argv[2]) if sys.argv[1] == "grade" else main(sys.argv[1])

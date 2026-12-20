@@ -100,6 +100,7 @@
 /* ---- Role drawer ---- */
 .ui .dpanel { padding: 0; gap: 0; overflow: hidden; }
 .ui .drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 24px; border-bottom: 1px solid var(--line); }
+.ui .drawer-head > div { min-width: 0; overflow-wrap: anywhere; }
 .ui .drawer-body { display: flex; flex-direction: column; gap: 24px; flex: 1; min-height: 0; overflow: auto; padding: 24px; }
 .ui .drawer-body > * { flex: none; }
 .ui .drawer-body > section + section { padding-top: 24px; border-top: 1px solid var(--line); }

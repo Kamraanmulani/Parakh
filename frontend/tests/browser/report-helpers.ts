@@ -21,6 +21,9 @@ export interface Seeded {
 export const seedReport = (kind: "full" | "corrected" | "missing" | "zero" | "pending"): Seeded =>
   JSON.parse(python("tests.evaluation.browser_seed", kind).trim().split("\n").at(-1)!);
 
+/** Evaluates a browser-made interview with the worker code and a mocked model. */
+export const gradeAttempt = (attemptId: string) => python("tests.evaluation.browser_seed", "grade", attemptId);
+
 export const forgeQuote = (reportId: string) => python("tests.evaluation.browser_tamper", reportId);
 
 let cookies: Awaited<ReturnType<BrowserContext["storageState"]>>["cookies"] | undefined;
