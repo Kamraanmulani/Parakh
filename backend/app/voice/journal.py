@@ -17,6 +17,10 @@ class Fenced(Exception):
     """This socket no longer owns the attempt (newer epoch, closed or suppressed)."""
 
 
+class Expired(Exception):
+    """Still the owner, but the interview time ran out before this could be saved."""
+
+
 class Superseded(Exception):
     """Still the owner, but the state a write was based on has moved on."""
 
@@ -106,9 +110,16 @@ async def append(client, db, *, attempt_id: str, epoch: int, event_id: str, kind
         if changes:
             update["$set"] = changes
         owned = {"_id": attempt_id, "epoch": epoch, "status": "live", "suppressed": {"$ne": True}}
+        guard = dict(expect or {})
+        if turn and turn["speaker"] == "candidate":  # speech is saved only with consent and in time
+            owned["consent.choice"] = "accept"
+            guard["deadlineAt"] = {"$gt": datetime.now(UTC)}
         attempt = await db["attempts"].find_one_and_update(
-            {**owned, **(expect or {})}, update, return_document=ReturnDocument.AFTER, session=txn)
+            {**owned, **guard}, update, return_document=ReturnDocument.AFTER, session=txn)
         if attempt is None:
+            if "deadlineAt" in guard and await db["attempts"].find_one(
+                    {**owned, "deadlineAt": {"$lte": datetime.now(UTC)}}, {"_id": 1}, session=txn):
+                raise Expired
             if expect and await db["attempts"].find_one(owned, {"_id": 1}, session=txn):
                 raise Superseded
             raise Fenced
@@ -147,6 +158,20 @@ async def renew(db, *, attempt_id: str, epoch: int, session_id: str, notice_vers
         {"_id": "demo", "seats": {"$elemMatch": {"attemptId": attempt_id, "epoch": epoch}}},
         {"$set": {"seats.$.expiresAt": until}})
     return True
+
+
+async def mark_capture(db, *, attempt_id: str, epoch: int, prompt_turn_id: str | None) -> None:
+    """Note, without any audio, that speech for this prompt is in memory only. None clears it."""
+    change = ({"$set": {"capture": {"promptTurnId": prompt_turn_id, "epoch": epoch}}} if prompt_turn_id
+              else {"$unset": {"capture": ""}})
+    await db["attempts"].update_one({"_id": attempt_id, "epoch": epoch, "status": "live"}, change)
+
+
+async def lose_capture(db, *, attempt_id: str, epoch: int, prompt_turn_id: str) -> None:
+    """A marked answer never got saved: remember the gap so it is excluded, and clear the marker."""
+    await db["attempts"].update_one(
+        {"_id": attempt_id, "epoch": epoch, "status": "live"},
+        {"$addToSet": {"captureGaps": prompt_turn_id}, "$unset": {"capture": ""}})
 
 
 async def release(db, *, attempt_id: str, epoch: int) -> None:

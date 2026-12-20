@@ -8,7 +8,7 @@ from uuid import UUID
 from fastapi import Request
 
 from app.db import idempotency
-from app.domain import notice, retention, tickets
+from app.domain import completion, notice, retention, tickets
 from app.domain.attempts import load_active
 from app.errors import ApiError
 from app.models import contracts as m
@@ -43,7 +43,8 @@ def _allowed(attempt: dict, version: str) -> list[str]:
 async def get_snapshot(request: Request, id: UUID, **_) -> m.CandidateSnapshot:
     state = request.app.state
     attempt_id = _own(request, id)
-    attempt = await load_active(state.db, attempt_id)
+    attempt = await completion.expire_if_due(
+        state.mongo, state.db, await load_active(state.db, attempt_id), state.settings.retention_days)
     role = await state.db["roles"].find_one({"_id": attempt["roleId"], "workspaceId": attempt["workspaceId"]})
     hidden = bool(attempt.get("suppressed"))
     consent, prompt = attempt.get("consent"), None if hidden else attempt.get("pendingPrompt")
@@ -102,10 +103,32 @@ async def issue_ticket(request: Request, id: UUID, body: m.TicketInput, **_) -> 
     state = request.app.state
     attempt_id = _own(request, id)
     state.limiter.hit(f"ticket:{attempt_id}", TICKETS_PER_ATTEMPT, WINDOW_S)
+    await completion.expire_if_due(
+        state.mongo, state.db, await load_active(state.db, attempt_id), state.settings.retention_days)
     ticket, expires, epoch = await tickets.issue(
         state.mongo, state.db, state.settings, request.state.session,
         client_id=str(body.clientId), last_epoch=body.lastEpoch, takeover=body.takeover)
     return m.Ticket(ticket=ticket, expiresAt=expires, expectedEpoch=epoch)
+
+
+async def finish(request: Request, id: UUID, body: m.Finish, idempotency_key: UUID, **_) -> m.Completed:
+    state = request.app.state
+    attempt_id = _own(request, id)
+    await load_active(state.db, attempt_id)
+    await state.voice.flush(attempt_id, body.epoch)  # save speech already recognized
+
+    async def create(txn, _result_id: str) -> None:
+        await completion.apply(state.db, attempt_id, txn=txn, reason="finished", epoch=body.epoch,
+                               retention_days=state.settings.retention_days)
+
+    await idempotency.run_once(
+        state.mongo, state.db, principal=attempt_id, route="finishAttempt", key=str(idempotency_key),
+        digest=idempotency.fingerprint(body.model_dump(mode="json")), create=create)
+    attempt = await load_active(state.db, attempt_id)
+    if attempt.get("suppressed") or attempt["status"] != "completed":
+        raise ApiError(409, "ATTEMPT_CLOSED", "This interview is closed.")
+    state.voice.completed(attempt_id, attempt["endedAt"], attempt["snapshot"]["finalSeq"])
+    return m.Completed(attemptId=attempt_id, status="completed", endedAt=attempt["endedAt"])
 
 
 async def withdraw(request: Request, id: UUID, idempotency_key: UUID, **_) -> m.Withdrawn:

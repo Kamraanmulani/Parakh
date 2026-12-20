@@ -10,4 +10,5 @@ HANDLERS = {
     "revokeInvitation": invitations.revoke_invitation, "exchangeInvitation": invitations.exchange_invitation,
     "getCandidateSnapshot": candidate.get_snapshot, "recordConsent": candidate.record_consent,
     "issueVoiceTicket": candidate.issue_ticket, "withdrawAttempt": candidate.withdraw,
+    "finishAttempt": candidate.finish,
 }

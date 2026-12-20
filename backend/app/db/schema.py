@@ -68,6 +68,7 @@ attempt = COLLECTIONS["attempts"][0]["$jsonSchema"]["properties"]
 attempt.update(
     status={"enum": ["awaiting_consent", "setup", "live", "completed", "declined", "withdrawn"]},
     suppressed={"bsonType": "bool"}, purgeAt=D,
+    captureGaps={"bsonType": "array", "maxItems": 1000, "items": S},
     consent=object_schema(["noticeVersion", "choice", "decidedAt"], noticeVersion=S,
                           choice={"enum": ["accept", "decline"]}, decidedAt=D, retainAudio={"enum": [False]}),
     consentHistory={"bsonType": "array", "maxItems": 32, "items": {"bsonType": "object"}},

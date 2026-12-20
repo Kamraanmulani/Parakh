@@ -19,6 +19,7 @@ from datetime import UTC, datetime
 from anyio import CancelScope
 from pymongo.errors import PyMongoError
 
+from app.domain import completion
 from app.errors import ApiError
 from app.providers.speech import Segment
 from app.voice import journal
@@ -91,6 +92,7 @@ class VoiceSession:
         self.audio: deque[tuple[Generation, bytes | None]] = deque()
         self.tasks: set[asyncio.Task] = set()
         self.writes: set[asyncio.Task] = set()  # transactions in flight, never cancelled midway
+        self.capturing: asyncio.Task | None = None  # latest capture-marker write
         self.sent_seq = 0
 
         self.next_seq = 2  # hello was 1
@@ -216,8 +218,10 @@ class VoiceSession:
                 await work
             except Stop as stop:
                 self.stop(stop)
+            except journal.Expired:
+                await self.complete("deadline")
             except journal.Fenced:
-                self.stop(_violation("STALE_EPOCH", "This session moved on. Reload it."))
+                await self._fenced()
             except PyMongoError:  # stop acknowledging until the client reloads state
                 self.stop(Stop(p.CLOSE_BUSY, "UNAVAILABLE", "Temporarily unavailable.", retryable=True))
             except Exception as exc:  # noqa: BLE001
@@ -244,6 +248,37 @@ class VoiceSession:
         if not self.done.is_set():
             self.control.append(("error", self._error(stop), None))
             self.end(stop.close)
+
+    def completed(self, ended_at: datetime, seq: int) -> None:
+        """Tell the candidate the interview is over, then close normally."""
+        if not self.done.is_set():
+            self.control.append(("completed", {"attemptId": self.attempt_id, "status": "completed",
+                                               "endedAt": ended_at}, seq))
+            self.end(p.CLOSE_DONE)
+
+    async def complete(self, reason: str) -> None:
+        """Natural close or deadline, through the same transition as the finish request."""
+        try:
+            receipt = await completion.complete(
+                self.state.mongo, self.state.db, self.attempt_id, reason=reason, epoch=self.epoch,
+                retention_days=self.state.settings.retention_days, now=self.runtime.clock())
+        except ApiError:
+            await self._fenced()
+            return
+        except PyMongoError:  # the worker's sweep or the next request finishes it
+            self.stop(Stop(p.CLOSE_BUSY, "UNAVAILABLE", "Temporarily unavailable.", retryable=True))
+            return
+        self.completed(receipt.ended_at, receipt.seq)
+
+    async def _fenced(self) -> None:
+        """Ownership is gone. If that is because the interview finished, say so."""
+        attempt = None
+        with contextlib.suppress(PyMongoError):
+            attempt = await self.state.db["attempts"].find_one({"_id": self.attempt_id})
+        if attempt and attempt["status"] == "completed" and not attempt.get("suppressed"):
+            self.completed(attempt["endedAt"], attempt["snapshot"]["finalSeq"])
+        else:
+            self.stop(_violation("STALE_EPOCH", "This session moved on. Reload it."))
 
     def drain(self) -> None:
         if not self.done.is_set():
@@ -593,8 +628,28 @@ class VoiceSession:
                            turn_update=(turn_id, {"flags": ["skipped"]}))
         self.pending_prompt = None
 
+    def mark_capture(self, prompt_turn_id: str | None) -> None:
+        """Write the marker without holding up the turn loop. Writes land in call order."""
+        previous = self.capturing
+
+        async def write():
+            if previous:
+                await asyncio.wait({previous})
+            await journal.mark_capture(self.state.db, attempt_id=self.attempt_id, epoch=self.epoch,
+                                       prompt_turn_id=prompt_turn_id)
+
+        self.capturing = asyncio.create_task(write())
+        self.writes.add(self.capturing)
+        self.capturing.add_done_callback(self._written)
+
+    async def lose_capture(self, prompt_turn_id: str) -> None:
+        await journal.lose_capture(self.state.db, attempt_id=self.attempt_id, epoch=self.epoch,
+                                   prompt_turn_id=prompt_turn_id)
+
     async def commit(self, turn: dict, extra: dict, changes: dict) -> tuple[int, bool]:
         """Save a candidate turn exactly once. Returns (eventSeq, was_duplicate)."""
+        if self.capturing:  # the marker must not land after the commit that clears it
+            await asyncio.wait({self.capturing})
         return await self._write_event(str(uuid.uuid4()), "answer.committed",
                                        {**extra}, {"turn": turn, "changes": changes})
 
@@ -764,13 +819,13 @@ class VoiceSession:
                     self.state.db, attempt_id=self.attempt_id, epoch=self.epoch,
                     session_id=self.cookie_session["_id"],
                     notice_version=self.state.settings.notice_version, lease_s=self.config.lease_s):
-                raise _violation("STALE_EPOCH", "This session moved on. Reload it.")
+                await self._fenced()
+                await self.done.wait()
 
     async def _deadline(self) -> None:
         while (left := (self._deadline_at - self.runtime.clock()).total_seconds()) > 0:
             await asyncio.sleep(min(left, 0.5))
-        # B09 turns this into the completion transition and a `completed` event.
-        raise Stop(p.CLOSE_DONE, "DEADLINE_PASSED", "The interview time has ended.")
+        await self.complete("deadline")
 
     @staticmethod
     def _ms(since: float) -> float:

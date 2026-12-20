@@ -355,7 +355,9 @@ def test_deadline_withdrawal_and_drain_end_the_socket(client, app, db, recruiter
                            {"$set": {"deadlineAt": datetime.now(UTC) + timedelta(seconds=1)}})
     with Socket(person) as socket:
         socket.ready(db)
-        socket.refused("DEADLINE_PASSED", 1000)
+        done = socket.expect("completed")
+        assert done["body"]["status"] == "completed" and socket.next() == 1000
+    assert attempt_of(db, person)["endReason"] == "deadline"
 
     withdrawn = consented(client, recruiter)
     with Socket(withdrawn) as socket:

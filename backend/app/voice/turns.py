@@ -100,6 +100,7 @@ class TurnLoop:
         self.prompt: dict | None = None
         self.answered = False
         self.confirmed = False  # at most one confirmation per question
+        self.marked: str | None = None  # prompt whose unsaved speech is noted in the database
         self.segments: dict[str, str] = {}  # final provider segments of the answer in progress
         self.flags: set[str] = set()
         self.speaking = False
@@ -155,21 +156,33 @@ class TurnLoop:
         attempt = await db["attempts"].find_one({"_id": session.attempt_id})
         self.started_at = attempt.get("startedAt")
         session.warm_stt()
+        lost = (attempt.get("capture") or {}).get("promptTurnId")
+        if lost:  # the last connection died holding an unsaved answer
+            await session.lose_capture(lost)
+            self._recover("ANSWER_NOT_SAVED", "repeat", "Your last answer was not saved. Please say it again.")
         if self.agent:
             role = await db["roles"].find_one({"_id": attempt["roleId"]}, {"criteria": 1, "budgetS": 1})
             self.budget_s, self.cores = role["budgetS"], len(role["criteria"])
             await self._resume(attempt)
-        elif session.pending_prompt:  # reconnect: whatever was half-said is gone, ask again
+            if lost:
+                self.flags.add("speech_gap")
+            return
+        if session.pending_prompt:  # reconnect: whatever was half-said is gone, ask again
             self.prompt = dict(session.pending_prompt)
             self._speak(self.prompt["text"])
         elif not attempt.get("lastCommittedTurnId"):
             role = await db["roles"].find_one({"_id": attempt["roleId"]}, {"criteria": 1})
             await self._ask(role["criteria"][0]["coreQuestion"], "core")
+        if lost:
+            self.flags.add("speech_gap")
 
     async def _resume(self, attempt: dict) -> None:
         """Replay what was pending, finish an undecided trigger, or greet."""
         self.interview = attempt.get("interview") or {}
         trigger, pending = self.interview.get("trigger"), self.session.pending_prompt
+        if self.closed and not pending:  # the closing was delivered but never finalized
+            await self.session.complete("closed")
+            return
         if pending:
             self.prompt = dict(pending)
             self.answered = pending["kind"] in ("opening", "closing")
@@ -322,8 +335,34 @@ class TurnLoop:
 
     # -- inputs ------------------------------------------------------------------
 
+    def _mark(self) -> None:
+        """Before anything can be lost, note that this prompt has speech held only in memory."""
+        if self.prompt and self.prompt["kind"] not in ("opening", "closing") and self.marked != self.prompt["turnId"]:
+            self.marked = self.prompt["turnId"]
+            self.session.mark_capture(self.marked)
+
+    def _unmark(self) -> None:
+        """The noise turned out not to be an answer."""
+        if self.marked:
+            self.marked = None
+            self.session.mark_capture(None)
+
+    async def _on_flush(self, done: asyncio.Future) -> None:
+        """A finish request: keep what was already recognized."""
+        try:
+            if self.segments:
+                await self._commit(cutoff=True)
+        finally:
+            if not done.done():
+                done.set_result(None)
+
+    async def _on_complete(self) -> None:
+        await self.session.complete("closed")
+
     async def _on_speech_start(self) -> None:
         self.speaking = True
+        if not self.playing:
+            self._mark()
         self.activity = time.monotonic()
         self.nudge_at = self.help_at = None
         self.speech_began = self.speech_began or datetime.now(UTC)
@@ -347,6 +386,7 @@ class TurnLoop:
             self._stopped_playing()
         if self.prompt["kind"] in ("opening", "closing"):
             return  # nothing was asked
+        self._mark()
         if segment.final and self.trigger and self.trigger.kind not in _UNSTOPPABLE:
             self._cancel_decision()  # they had not finished: decide again with everything
         self.speech_began = self.speech_began or datetime.now(UTC)
@@ -383,6 +423,8 @@ class TurnLoop:
     def _stopped_playing(self) -> None:
         self.playing, self.played_at = 0, None
         self.echo_until = time.monotonic() + self.config.echo_tail_s
+        if self.agent and self.prompt and self.prompt["kind"] == "closing" and self.closed:
+            self.post(("complete",))  # the goodbye has been heard
         if (self.agent and self.prompt and self.prompt["kind"] == "opening"
                 and self.interview.get("phase") == "opening" and self.trigger is None):
             self._decide(Trigger("first", self.prompt["turnId"]))  # the greeting is over
@@ -404,6 +446,7 @@ class TurnLoop:
         if not self.prompt or self.answered or self.closed:
             return
         self._reset_answer()  # what led up to the request is not an answer
+        self._unmark()
         self.ending = False
         if self.agent:
             turn_id = self.prompt["turnId"]
@@ -434,6 +477,7 @@ class TurnLoop:
         elif self.alarm_at is not None and now >= self.alarm_at:
             self.alarm_at = None
             self.speaking = False
+            self._unmark()
             self.replays += 1
             if self.replays <= self.config.max_replays:  # a cough: say it again, no probe used
                 self._speak(self.prompt["text"])
@@ -496,6 +540,7 @@ class TurnLoop:
         intent = None if late or cutoff else control_intent(text)
         if intent and not self.answered:
             self._reset_answer()
+            self._unmark()
             if intent == "end" and self.agent:
                 self._decide(Trigger("end_request", str(uuid.uuid4())))
             elif intent == "end":
@@ -536,11 +581,13 @@ class TurnLoop:
              "supersedesId": supersedes},
             {"turnId": turn_id, "promptTurnId": prompt["turnId"], "telemetry": telemetry},
             # A late addition must not clear a question already saved after it.
-            {"lastCommittedTurnId": turn_id, **({} if late else {"pendingPrompt": None}),
+            {"lastCommittedTurnId": turn_id, **({} if late else {"pendingPrompt": None}), "capture": None,
+             "checkpoint": {"turnId": turn_id, "promptTurnId": prompt["turnId"], "epoch": session.epoch},
              **({"interview.trigger": {"kind": "answer", "ref": turn_id}}
                 if decide or (confirm and self.agent) else {})})
         if not late:
             session.pending_prompt = None
+        self.marked = None
         self._reset_answer()
         self.answered = True
         self.nudge_at = self.help_at = None

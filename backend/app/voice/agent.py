@@ -32,6 +32,11 @@ class SessionStore:
             expect = {"interview.trigger.ref": trigger.ref}
         else:  # nothing else may have moved the interview on meanwhile
             expect = {f"interview.{k}": snapshot.interview.get(k) for k in ("topic", "phase", "topicTurn")}
+        prior = await session.state.db["events"].find_one(
+            {"attemptId": session.attempt_id, "eventId": str(uuid.uuid5(NS, f"decision:{session.attempt_id}:{trigger.key}"))},
+            {"_id": 1})
+        if prior:  # this trigger was already decided: never ask or count twice
+            return False
         changes = {f"interview.{k}": v for k, v in plan.interview.items() if k != "fired"}
         asked = next((t for t in reversed(snapshot.turns) if t["speaker"] == "interviewer"), None)
         extra = {

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
+import signal
+import threading
 from contextlib import AsyncExitStack, asynccontextmanager
 
 from fastapi import FastAPI
@@ -15,6 +18,23 @@ from app.auth.ratelimit import RateLimiter
 from app.config import Settings, get_settings
 from app.db.client import get_db, make_client, make_http_client
 from app.voice import gateway
+
+
+def _drain_on_sigterm(app: FastAPI):
+    """Fail readiness and move sockets away as soon as SIGTERM arrives, before the server closes them.
+    Returns a function that restores the previous handler."""
+    if threading.current_thread() is not threading.main_thread():
+        return lambda: None
+    loop, previous = asyncio.get_running_loop(), signal.getsignal(signal.SIGTERM)
+
+    def handle(signum, frame):
+        app.state.draining = True
+        loop.call_soon_threadsafe(lambda: loop.create_task(app.state.voice.drain()))
+        if callable(previous):
+            previous(signum, frame)
+
+    signal.signal(signal.SIGTERM, handle)
+    return lambda: signal.signal(signal.SIGTERM, previous)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -32,9 +52,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.draining = False
             app.state.limiter = RateLimiter()
             app.state.voice = gateway.VoiceRuntime(cfg, http)
+            restore = _drain_on_sigterm(app)
             try:
                 yield
             finally:
+                restore()
                 app.state.draining = True
                 await app.state.voice.drain()
 

@@ -9,6 +9,7 @@ import signal
 
 from app.config import get_settings
 from app.db.client import get_db, make_client
+from app.domain.completion import sweep_expired
 from app.domain.retention import sweep
 from app.worker.claims import claim_job, finish_job
 
@@ -16,6 +17,7 @@ from app.worker.claims import claim_job, finish_job
 async def run(db, stop: asyncio.Event, poll_s: float = 1.0, retention_days: int = 7) -> None:
     while not stop.is_set():
         try:
+            await sweep_expired(db.client, db, retention_days)
             await sweep(db, retention_days)
             job = await claim_job(db, synthetic_only=True)
             if job:

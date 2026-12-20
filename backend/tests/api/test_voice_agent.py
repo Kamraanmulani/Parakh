@@ -226,8 +226,8 @@ def test_warnings_closing_and_the_hard_deadline(call, db, agent):
         closing, _ = c.event("question")
         assert closing["body"]["kind"] == "closing"
         agent.clock.offset = 1300
-        error, _ = c.event("error")
-        assert error["body"]["code"] == "DEADLINE_PASSED" and c.socket.next() == 1000
+        done, _ = c.event("completed")
+        assert done["body"]["status"] == "completed" and c.socket.next() == 1000
     cues = [e["cue"] for e in db.events.find({"attemptId": c.person.attempt, "type": "time.cue"})]
     assert len(cues) == len(set(cues)) and "warn30" in cues
     # The jump passed the reserve boundary too: inside the closing allowance that still closes.

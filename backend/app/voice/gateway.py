@@ -86,9 +86,27 @@ class VoiceRuntime:
         if session := self.sessions.get(attempt_id):
             session.stop(Stop(p.CLOSE_POLICY, "ATTEMPT_CLOSED", "This interview is closed."))
 
+    async def flush(self, attempt_id: str, epoch: int) -> None:
+        """Let this process's socket save recognized speech before the interview is finished."""
+        session = self.sessions.get(attempt_id)
+        if not session or session.epoch != epoch or not session.turns or session.done.is_set():
+            return
+        done = asyncio.get_running_loop().create_future()
+        session.turns.post(("flush", done))
+        await asyncio.wait({done}, timeout=self.config.cancel_timeout_s)
+
+    def completed(self, attempt_id: str, ended_at: datetime, seq: int) -> None:
+        if session := self.sessions.get(attempt_id):
+            session.completed(ended_at, seq)
+
     async def drain(self) -> None:
-        for session in list(self.sessions.values()):
+        """Ask every client to reconnect elsewhere, after transactions in flight have landed."""
+        open_ = list(self.sessions.values())
+        for session in open_:
             session.drain()
+        writes = {task for session in open_ for task in session.writes}
+        if writes:
+            await asyncio.wait(writes, timeout=self.config.cancel_timeout_s)
         await asyncio.sleep(0)
 
 
