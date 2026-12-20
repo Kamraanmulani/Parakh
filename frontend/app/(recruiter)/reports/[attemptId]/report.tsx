@@ -1,107 +1,81 @@
 "use client";
 
-import { useCallback } from "react";
-import type { z } from "zod";
-import { ResourceView } from "@/components/states";
-import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import { ErrorPanel, Loading } from "@/components/states";
 import { Banner } from "@/components/ui/banner";
-import { useResource } from "@/hooks/useResource";
-import { api, call } from "@/lib/api";
-import { Report as ReportSchema, responses } from "@/lib/schemas/http";
+import { Button } from "@/components/ui/button";
+import { useReport } from "@/hooks/useReport";
+import type { Result } from "@/lib/api";
+import { isPublished, type Published, type Report as ReportData } from "@/lib/report";
+import { DecisionPanel, History } from "./decision";
+import { Findings } from "./findings";
 
 export default function Report({ attemptId }: { attemptId: string }) {
-  const load = useCallback(
-    (signal: AbortSignal) =>
-      call(responses.getReport, () =>
-        api.GET("/api/v1/attempts/{id}/report", { params: { path: { id: attemptId } }, signal }),
-      ),
-    [attemptId],
-  );
-  const { state, retry } = useResource(load);
+  const { report, failure, retry, refresh } = useReport(attemptId);
   return (
     <>
       <div>
         <h1 className="h1">Report</h1>
         <p className="tagline">Every score, backed by their words.</p>
       </div>
-      <ResourceView state={state} retry={retry}>
-        {(report) => <Summary report={report} />}
-      </ResourceView>
+      {failure && <ErrorPanel failure={failure} onRetry={retry} />}
+      {!report ? (
+        !failure && <Loading />
+      ) : report.status === "pending" ? (
+        <Banner icon="loader" title="Evaluation in progress">
+          The transcript is being matched to the rubric. This page updates by itself.
+        </Banner>
+      ) : report.status === "failed" ? (
+        <Banner
+          kind="bad"
+          title="Evaluation failed"
+          action={
+            <Button size="sm" onClick={retry}>
+              Check again
+            </Button>
+          }
+        >
+          {report.message} No score or level exists, so no decision can be recorded on this page.
+        </Banner>
+      ) : (
+        isPublished(report) && <Review report={report} refresh={refresh} />
+      )}
     </>
   );
 }
 
-// Status, totals and anchors only. Quotes, citations and decisions are not built yet.
-function Summary({ report }: { report: z.infer<typeof ReportSchema> }) {
-  if (report.status === "pending") {
-    return (
-      <Banner icon="loader" title="Evaluation in progress">
-        The transcript is being matched to the rubric.
-      </Banner>
-    );
+function Review({ report, refresh }: { report: Published; refresh: () => Promise<Result<ReportData>> }) {
+  // Quotes that failed verification, for this report only.
+  const [disputed, setDisputed] = useState<{ report: string; claims: ReadonlySet<string> }>({
+    report: "",
+    claims: new Set(),
+  });
+  const [round, setRound] = useState(0);
+  const version = `${report.reportId}:${report.snapshotId}`;
+  const claims = disputed.report === version ? disputed.claims : new Set<string>();
+
+  async function reload() {
+    await refresh();
+    setDisputed({ report: "", claims: new Set() });
+    setRound((n) => n + 1);
   }
-  if (report.status === "failed") {
-    return (
-      <Banner kind="bad" title="Evaluation failed">
-        {report.message}
-      </Banner>
-    );
-  }
-  const coverage = report.coverageBp / 100;
+
   return (
-    <>
-      <section className="card f fw g5" aria-label="Summary">
-        <div style={{ flex: "1 1 180px" }}>
-          <div className="eyebrow">Overall score</div>
-          {report.overall === null ? (
-            <>
-              <div className="big" style={{ color: "var(--warn)" }}>
-                No score
-              </div>
-              <p className="sm muted">Insufficient evidence. A score needs evidence for every skill.</p>
-            </>
-          ) : (
-            <div className="big">
-              {report.overall.toFixed(2)}
-              <span className="sm muted"> / 100</span>
-            </div>
-          )}
-        </div>
-        <div style={{ flex: "1 1 180px" }}>
-          <div className="eyebrow">Evidence coverage</div>
-          <div className="big">{coverage}%</div>
-          <div className="bar" role="img" aria-label={`Coverage ${coverage} percent`}>
-            <i style={{ width: `${coverage}%` }} />
-          </div>
-        </div>
-      </section>
-      {report.ratings.map((rating) => (
-        <section className="sk" key={rating.criterionId} aria-label={rating.name}>
-          <div className="f jb as fw g3">
-            <div>
-              <div className="eyebrow">Weight {rating.weightBp / 100}%</div>
-              <h2 className="h2">{rating.name}</h2>
-            </div>
-            {rating.level === null ? (
-              <Badge tone="warn" icon="alert">
-                Insufficient evidence
-              </Badge>
-            ) : (
-              <Badge tone="ok" icon="check-circle">
-                Level {rating.level} of 3
-              </Badge>
-            )}
-          </div>
-          <div className="f fc g1">
-            {rating.anchors.map((anchor, level) => (
-              <div key={level} className={level === rating.level ? "anch on" : "anch"}>
-                <span className="lv">{level}</span>
-                <span>{anchor}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-      ))}
-    </>
+    <div className="f fw g5 as">
+      <div style={{ flex: "999 1 520px", minWidth: 0 }}>
+        <Findings
+          key={`${version}:${round}`}
+          report={report}
+          disputed={claims}
+          onDisputed={(key) => setDisputed({ report: version, claims: new Set([...claims, key]) })}
+          onReload={reload}
+        />
+      </div>
+      {/* Outside the keyed findings: a refreshed report must not discard a draft. */}
+      <aside className="f fc g4" style={{ flex: "1 1 320px", minWidth: 0 }} aria-label="Decision">
+        <DecisionPanel report={report} disputed={claims.size > 0} refresh={refresh} />
+        <History report={report} />
+      </aside>
+    </div>
   );
 }

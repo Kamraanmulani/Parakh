@@ -1,7 +1,7 @@
 // Recruiter writes. Each one carries the in-memory CSRF token; creations also carry their key.
 import type { z } from "zod";
 import { api, call } from "@/lib/api";
-import { responses, type InvitationInput, type RoleInput } from "@/lib/schemas/http";
+import { responses, type DecisionInput, type InvitationInput, type RoleInput } from "@/lib/schemas/http";
 import { sessions } from "@/lib/session";
 
 export type RoleBody = z.infer<typeof RoleInput>;
@@ -36,6 +36,19 @@ export async function revokeInvitation(id: string) {
     api.POST("/api/v1/invitations/{id}/revoke", {
       params: { path: { id }, header: { "X-CSRF-Token": csrf.data } },
       body: {},
+    }),
+  );
+}
+
+export type DecisionBody = z.infer<typeof DecisionInput>;
+
+export async function recordDecision(reportId: string, body: DecisionBody, key: string) {
+  const csrf = await sessions.token("recruiter");
+  if (!csrf.ok) return csrf;
+  return call(responses.recordDecision, () =>
+    api.POST("/api/v1/reports/{id}/decisions", {
+      params: { path: { id: reportId }, header: { "X-CSRF-Token": csrf.data, "Idempotency-Key": key } },
+      body,
     }),
   );
 }

@@ -23,8 +23,12 @@ def _now() -> datetime:
     return now.replace(microsecond=now.microsecond // 1000 * 1000)
 
 
-def seed(db, answers=ANSWERS, *, capture_gap: str | None = None, flags: dict | None = None) -> dict:
-    """Insert one completed attempt with a queued job. `answers` is [(criterionId, text)]."""
+def seed(db, answers=ANSWERS, *, capture_gap: str | None = None, flags: dict | None = None,
+         supersedes: dict | None = None, probe: str | None = None) -> dict:
+    """Insert one completed attempt with a queued job. `answers` is [(criterionId, text)].
+
+    `supersedes` maps an answer index to the one it corrects; `probe` follows up the first cache answer.
+    """
     attempt_id, at = str(uuid.uuid4()), _now()
     turns: list[dict] = []
 
@@ -38,13 +42,19 @@ def seed(db, answers=ANSWERS, *, capture_gap: str | None = None, flags: dict | N
             "supersedesId": None})
         return turns[-1]["_id"]
 
-    prompts = {}
+    prompts, said, probe_id = {}, {}, None
     for criterion in FULL["criteria"]:
         cid = criterion["criterionId"]
         prompts[cid] = add("interviewer", "core", criterion["coreQuestion"])
+        parent = prompts[cid]
         for index, (owner, text) in enumerate(answers):
             if owner == cid:
-                add("candidate", "answer", text, prompts[cid], (flags or {}).get(index, ()))
+                said[index] = add("candidate", "answer", text, parent, (flags or {}).get(index, ()))
+                if probe and cid == CACHE and probe_id is None:
+                    probe_id = parent = add("interviewer", "probe", probe, said[index])
+    for later, earlier in (supersedes or {}).items():
+        turn = next(t for t in turns if t["_id"] == said[later])
+        turn.update(supersedesId=said[earlier], kind="correction")
     attempt = {
         "_id": attempt_id, "workspaceId": WORKSPACE_ID, "roleId": FULL["_id"], "status": "completed",
         "createdAt": at, "startedAt": at - timedelta(minutes=10), "endedAt": at, "invitationId": str(uuid.uuid4()),
@@ -59,6 +69,11 @@ def seed(db, answers=ANSWERS, *, capture_gap: str | None = None, flags: dict | N
         "_id": str(uuid.uuid4()), "attemptId": attempt_id, "workspaceId": WORKSPACE_ID, "seq": 1,
         "eventId": "decision-1", "type": "question", "at": at, "turnId": prompts[CACHE], "criterionId": CACHE,
         "reasonCode": "CORE", "gapCode": None, "remainingS": 900})
+    if probe_id:
+        db.events.insert_one({
+            "_id": str(uuid.uuid4()), "attemptId": attempt_id, "workspaceId": WORKSPACE_ID, "seq": 2,
+            "eventId": "decision-2", "type": "question", "at": at, "turnId": probe_id, "criterionId": CACHE,
+            "reasonCode": "PROBE_STALE_READ", "gapCode": "STALE_READ_WINDOW", "remainingS": 700})
     db.invitations.insert_one({"_id": attempt["invitationId"], "digest": str(uuid.uuid4()), "roleId": FULL["_id"],
                                "workspaceId": WORKSPACE_ID, "candidateAlias": "Zed Quill",
                                "expiresAt": at + timedelta(days=1), "attemptId": attempt_id})
