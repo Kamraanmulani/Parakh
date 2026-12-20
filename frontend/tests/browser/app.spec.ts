@@ -22,7 +22,7 @@ const ID = "00000000-0000-4000-8000-000000000000";
 
 test("every route resolves directly", async ({ page }) => {
   for (const path of [
-    "/login", "/dashboard", "/roles/new", `/reports/${ID}`,
+    "/", "/login", "/dashboard", "/roles/new", `/reports/${ID}`,
     "/join", `/interview/${ID}`, `/interview/${ID}/complete`, "/architecture",
   ]) {
     const response = await page.goto(path);
@@ -32,10 +32,15 @@ test("every route resolves directly", async ({ page }) => {
   }
 });
 
-test("the root leads to sign-in and architecture is public", async ({ page }) => {
+test("the root is a public landing page and architecture is public", async ({ page }) => {
+  const calls = apiCalls(page);
   await page.goto("/");
-  await expect(page).toHaveURL("/login");
-  await page.getByRole("link", { name: "Architecture" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("backed by their words");
+  await expect(page.getByRole("link", { name: "Recruiter sign in" }).first()).toHaveAttribute("href", "/login");
+  await page.getByRole("button", { name: "Interrupt the AI" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Listening to you" })).toBeVisible();
+  expect(calls).toEqual([]);
+  await page.getByRole("link", { name: "See the architecture" }).click();
   await expect(page.getByRole("heading", { name: "Architecture" })).toBeVisible();
   await expect(page).toHaveTitle("Architecture · Parakh");
   const nav = page.getByRole("navigation", { name: "Main" });
