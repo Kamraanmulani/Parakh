@@ -42,7 +42,7 @@ async def list_attempts(request: Request, cursor: str | None, limit: int, roleId
                                {"_id": {"$in": [d["invitationId"] for d in visible if d.get("invitationId")]}})
     snapshots = [d["snapshot"]["snapshotId"] for d in visible if d.get("snapshot")]
     reports = {r["snapshotId"]: r async for r in
-               db["reports"].find({"snapshotId": {"$in": snapshots}}).sort("_id", 1)}
+               db["reports"].find({"snapshotId": {"$in": snapshots}}).sort([("createdAt", 1), ("_id", 1)])}
     decisions = {d["reportId"]: d["outcome"] async for d in
                  db["decisions"].find({"reportId": {"$in": [r["_id"] for r in reports.values()]}})
                  .sort("revision", 1)}

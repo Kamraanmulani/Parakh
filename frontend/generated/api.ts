@@ -99,10 +99,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Endpoint
-         * @description Contract placeholder; local development only. Returns 503 until implemented.
-         */
+        /** Endpoint */
         get: operations["getReport"];
         put?: never;
         post?: never;
@@ -139,10 +136,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Endpoint
-         * @description Contract placeholder; local development only. Returns 503 until implemented.
-         */
+        /** Endpoint */
         get: operations["listTurns"];
         put?: never;
         post?: never;
@@ -297,10 +291,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Endpoint
-         * @description Contract placeholder; local development only. Returns 503 until implemented.
-         */
+        /** Endpoint */
         post: operations["recordDecision"];
         delete?: never;
         options?: never;

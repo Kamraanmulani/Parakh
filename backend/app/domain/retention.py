@@ -47,6 +47,8 @@ async def _purge(db, attempt: dict) -> None:
     snapshot_id = (attempt.get("snapshot") or {}).get("snapshotId")
     owned = [{"attemptId": attempt_id}] + ([{"snapshotId": snapshot_id}] if snapshot_id else [])
     report_ids = [r["_id"] async for r in db["reports"].find({"$or": owned}, {"_id": 1})]
+    decision_ids = [d["_id"] async for d in db["decisions"].find({"reportId": {"$in": report_ids}}, {"_id": 1})]
+    await db["request_keys"].delete_many({"resultId": {"$in": decision_ids}})
     await db["decisions"].delete_many({"reportId": {"$in": report_ids}})
     await db["reports"].delete_many({"_id": {"$in": report_ids}})
     for name in ("turns", "events", "sessions"):
