@@ -30,3 +30,7 @@ test-results/
 playwright-report/
 frontend/public/worklets/
 next-env.d.ts
+
+# Local architecture notes
+explain_arch.md
+explain_arch_images/
