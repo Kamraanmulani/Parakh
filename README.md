@@ -1,6 +1,6 @@
 ﻿<div align="center">
 
-<img src="frontend/app/icon.svg" alt="Parakh logo" width="120">
+<img src="assets/logo.svg" alt="Parakh logo" width="120">
 
 # Parakh · परख
 

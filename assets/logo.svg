@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+  <!-- The website's logo (frontend/components/logo.tsx) with its theme colours. -->
+  <style>
+    .ai { stroke: #1E3E9B }
+    .you { stroke: #8B4700 }
+    @media (prefers-color-scheme: dark) {
+      .ai { stroke: #B9C8F0 }
+      .you { stroke: #EBC38A }
+    }
+  </style>
+  <g fill="none" stroke-linecap="round">
+    <g class="ai" stroke-width="6">
+      <path d="M6 11H58" />
+      <path d="M48 12V56" stroke-width="6.5" />
+      <path d="M16 12V32Q16 44 28 44H48" />
+    </g>
+    <path class="you" d="M26 24V32M32 19V37M38 24V32" stroke-width="4.5" />
+  </g>
+</svg>
