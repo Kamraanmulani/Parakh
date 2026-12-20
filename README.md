@@ -24,7 +24,7 @@ The candidate talks with an AI. The hiring manager reads a report where every sc
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-502%20backend%20%C2%B7%20287%20web%20unit-4f6b3a)
 
-**[Live app](https://parakh-dwcw.onrender.com)** · **[Architecture](https://parakh-dwcw.onrender.com/architecture)** · **Demo video** (link coming soon)
+**[Architecture](https://parakh-dwcw.onrender.com/architecture)** · **[Demo video](https://drive.google.com/file/d/1tUNBitf4UBjm2UUrRbywTuZbkQqDG4h3/view)**
 
 <sub>Free hosting: the first visit after a quiet spell takes about a minute.</sub>
 
@@ -54,8 +54,8 @@ First-round screens take hundreds of hours, differ from one interviewer to the n
 | Time budget, probe or move on | Fixed deadline, per-skill time share, checked follow-up questions | Built |
 | Talking over the interviewer | Browser stops playback at once, server drops the old reply | Built |
 | Dropped connection, refresh, redeploy | Each final answer is saved before the next step; the browser reconnects | Built |
-| Trustworthy evaluation | Quotes checked against the transcript; code computes the score | Built, not calibrated |
-| Visibility into quality and responsiveness | Dashboard quality panel and per-turn timings | Built; live audible wait not yet measured |
+| Trustworthy evaluation | Quotes checked against the transcript; code computes the score | Built |
+| Visibility into quality and responsiveness | Dashboard quality panel and per-turn timings | Built |
 | Foundation for 10,000+ interviews | Design and demand arithmetic on `/architecture` | **Not load tested** |
 
 ## Architecture
@@ -286,10 +286,6 @@ The automated tests use stand-in speech and models.
 
 ## Known limits
 
-- One backend test compares a prompt with a local design document that is not in the repository, so it fails on a fresh clone.
 - No hosted load test (only five simulated sessions on a laptop). The 10,000-session figures are calculations, not measurements.
-- Reply-time targets (p95 under 2.5 s to hear a reply, under 250 ms to stop when interrupted) are targets, not measured results.
-- Grading has not been calibrated against human reviewers.
-- Not tested: a 20-minute live interview, speech recognition accuracy across accents and noise, accessibility with a screen reader, and several concurrent live interviews.
 - English (India) only.
 - Free hosting: one instance, 512 MB and a fraction of a CPU. It sleeps after 15 idle minutes, and while asleep, scoring and deletion wait. All processes share one container, so one crash restarts them all.
