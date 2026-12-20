@@ -47,7 +47,7 @@ if ($env:BOOTSTRAP_REVIEWER_PASSWORD) { New-Item -ItemType File -Force $marker |
 Remove-Item Env:BOOTSTRAP_REVIEWER_LOGIN, Env:BOOTSTRAP_REVIEWER_PASSWORD -ErrorAction SilentlyContinue
 
 # Backend in its own window; close that window to stop it.
-Start-Process powershell -ArgumentList '-NoExit', '-Command', 'uv run uvicorn app.main:app --host 127.0.0.1 --port 8000' -WorkingDirectory "$PSScriptRoot\backend"
+Start-Process powershell -ArgumentList '-NoExit', '-Command', 'uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload' -WorkingDirectory "$PSScriptRoot\backend"
 # The worker ends interviews whose time ran out with nobody connected, and deletes expired data.
 Start-Process powershell -ArgumentList '-NoExit', '-Command', 'uv run python -m app.worker' -WorkingDirectory "$PSScriptRoot\backend"
 
