@@ -56,6 +56,9 @@ export function DecisionPanel({
   const [busy, setBusy] = useState(false);
   const [operation] = useState(() => createOperation<DecisionBody>());
   const needsAcknowledgement = hasGaps(report);
+  const latest = report.decisions.at(-1);
+  // A decided report opens on what was saved; the empty form appears only when asked for.
+  const [editing, setEditing] = useState(!latest);
 
   const set = (change: Partial<Draft>) => {
     setDraft((d) => ({ ...d, ...change }));
@@ -97,6 +100,7 @@ export function DecisionPanel({
       await refresh();
       setDraft(EMPTY);
       setSaved(result.data.revision);
+      setEditing(false);
     } else if (result.code === "REVISION_CONFLICT") {
       await refresh(); // show what was saved first; this draft stays
       setConflict(true);
@@ -108,13 +112,25 @@ export function DecisionPanel({
     setBusy(false);
   }
 
+  function cancel() {
+    setDraft(EMPTY);
+    setErrors({});
+    setFailure(null);
+    setConflict(false);
+    setEditing(false);
+  }
+
   return (
     <section className="card f fc g4" aria-labelledby="decision-h">
       <div>
         <h2 id="decision-h" className="h2">
           Your decision
         </h2>
-        <p className="sm muted">Nothing is chosen for you. The score and levels are evidence, not an outcome.</p>
+        <p className="sm muted">
+          {editing
+            ? "Nothing is chosen for you. The score and levels are evidence, not an outcome."
+            : "Saved for this report. A change is added beside it in the history."}
+        </p>
       </div>
 
       {saved !== null && (
@@ -142,110 +158,134 @@ export function DecisionPanel({
         </Banner>
       )}
 
-      <form className="f fc g4" noValidate onSubmit={save}>
-        <fieldset className="plain f fc g2" aria-describedby={errors.outcome ? "decision-outcome-error" : undefined}>
-          <legend className="lab">Outcome (required)</legend>
-          {Object.entries(OUTCOMES).map(([value, { label, help }], n) => (
-            <label key={value} className={draft.outcome === value ? "rad sel" : "rad"} style={{ flex: "none" }}>
-              <input
-                id={n === 0 ? "decision-outcome" : undefined}
-                type="radio"
-                name="outcome"
-                value={value}
-                checked={draft.outcome === value}
-                onChange={() => set({ outcome: value as Outcome })}
-              />
-              <span>
-                <b>{label}</b>
-                <br />
-                <span className="sm muted">{help}</span>
-              </span>
-            </label>
-          ))}
-          {errors.outcome && <Problem id="decision-outcome-error">{errors.outcome}</Problem>}
-        </fieldset>
+      {!editing && latest ? (
+        <div className="f fc g3">
+          <p className="sm">
+            <b>{OUTCOMES[latest.outcome].label}</b>: {latest.reason}
+          </p>
+          <p className="xs muted">
+            Revision {latest.revision} · {new Date(latest.createdAt).toLocaleString()}
+          </p>
+          <Button
+            onClick={() => {
+              setSaved(null);
+              setEditing(true);
+            }}
+          >
+            Change decision
+          </Button>
+        </div>
+      ) : (
+        <form className="f fc g4" noValidate onSubmit={save}>
+          <fieldset className="plain f fc g2" aria-describedby={errors.outcome ? "decision-outcome-error" : undefined}>
+            <legend className="lab">Outcome (required)</legend>
+            {Object.entries(OUTCOMES).map(([value, { label, help }], n) => (
+              <label key={value} className={draft.outcome === value ? "rad sel" : "rad"} style={{ flex: "none" }}>
+                <input
+                  id={n === 0 ? "decision-outcome" : undefined}
+                  type="radio"
+                  name="outcome"
+                  value={value}
+                  checked={draft.outcome === value}
+                  onChange={() => set({ outcome: value as Outcome })}
+                />
+                <span>
+                  <b>{label}</b>
+                  <br />
+                  <span className="sm muted">{help}</span>
+                </span>
+              </label>
+            ))}
+            {errors.outcome && <Problem id="decision-outcome-error">{errors.outcome}</Problem>}
+          </fieldset>
 
-        <Field id="decision-reason" label="Reason (required)" error={errors.reason}>
-          <textarea
-            className="inp"
-            maxLength={10000}
-            value={draft.reason}
-            onChange={(e) => set({ reason: e.target.value })}
-            {...describe("decision-reason", undefined, errors.reason)}
-          />
-        </Field>
+          <Field id="decision-reason" label="Reason (required)" error={errors.reason}>
+            <textarea
+              className="inp"
+              maxLength={10000}
+              value={draft.reason}
+              onChange={(e) => set({ reason: e.target.value })}
+              {...describe("decision-reason", undefined, errors.reason)}
+            />
+          </Field>
 
-        <details className="dt">
-          <summary>Override a skill level (optional)</summary>
-          <p className="hint">An override needs a reason. The machine’s level stays visible and unchanged.</p>
-          <div className="f fc g3">
-            {report.ratings.map((r) => {
-              const override = draft.overrides[r.criterionId];
-              const id = `decision-override-${r.criterionId}`;
-              const error = errors[`override-${r.criterionId}`];
-              return (
-                <div key={r.criterionId} className="f fc g2">
-                  <label className="f fw g2 ac sm">
-                    <span className="grow">{r.name}</span>
-                    <select
-                      className="inp"
-                      style={{ width: 160 }}
-                      aria-label={`Override level for ${r.name}`}
-                      value={override?.level ?? ""}
-                      onChange={(e) => setOverride(r.criterionId, { level: e.target.value })}
-                    >
-                      <option value="">No override</option>
-                      {[0, 1, 2, 3].map((level) => (
-                        <option key={level} value={level}>
-                          Level {level}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  {override && override.level !== "" && (
-                    <Field id={id} label={`Reason for the ${r.name} override`} error={error}>
-                      <textarea
+          <details className="dt">
+            <summary>Override a skill level (optional)</summary>
+            <p className="hint">An override needs a reason. The machine’s level stays visible and unchanged.</p>
+            <div className="f fc g3">
+              {report.ratings.map((r) => {
+                const override = draft.overrides[r.criterionId];
+                const id = `decision-override-${r.criterionId}`;
+                const error = errors[`override-${r.criterionId}`];
+                return (
+                  <div key={r.criterionId} className="f fc g2">
+                    <label className="f fw g2 ac sm">
+                      <span className="grow">{r.name}</span>
+                      <select
                         className="inp"
-                        maxLength={10000}
-                        value={override.reason}
-                        onChange={(e) => setOverride(r.criterionId, { reason: e.target.value })}
-                        {...describe(id, undefined, error)}
-                      />
-                    </Field>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </details>
+                        style={{ width: 160 }}
+                        aria-label={`Override level for ${r.name}`}
+                        value={override?.level ?? ""}
+                        onChange={(e) => setOverride(r.criterionId, { level: e.target.value })}
+                      >
+                        <option value="">No override</option>
+                        {[0, 1, 2, 3].map((level) => (
+                          <option key={level} value={level}>
+                            Level {level}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {override && override.level !== "" && (
+                      <Field id={id} label={`Reason for the ${r.name} override`} error={error}>
+                        <textarea
+                          className="inp"
+                          maxLength={10000}
+                          value={override.reason}
+                          onChange={(e) => setOverride(r.criterionId, { reason: e.target.value })}
+                          {...describe(id, undefined, error)}
+                        />
+                      </Field>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </details>
 
-        {needsAcknowledgement && (
-          <div className="f fc g1">
-            <label className="f g3 as sm">
-              <input
-                id="decision-acknowledged"
-                type="checkbox"
-                style={{ width: 22, height: 22, flex: "none" }}
-                checked={draft.acknowledged}
-                aria-invalid={errors.acknowledged ? true : undefined}
-                onChange={(e) => set({ acknowledged: e.target.checked })}
-              />
-              <span>I have read the unresolved gaps listed in this report.</span>
-            </label>
-            {errors.acknowledged && <Problem id="decision-acknowledged-error">{errors.acknowledged}</Problem>}
-          </div>
-        )}
+          {needsAcknowledgement && (
+            <div className="f fc g1">
+              <label className="f g3 as sm">
+                <input
+                  id="decision-acknowledged"
+                  type="checkbox"
+                  style={{ width: 22, height: 22, flex: "none" }}
+                  checked={draft.acknowledged}
+                  aria-invalid={errors.acknowledged ? true : undefined}
+                  onChange={(e) => set({ acknowledged: e.target.checked })}
+                />
+                <span>I have read the unresolved gaps listed in this report.</span>
+              </label>
+              {errors.acknowledged && <Problem id="decision-acknowledged-error">{errors.acknowledged}</Problem>}
+            </div>
+          )}
 
-        {failure && (
-          <>
-            <ErrorPanel failure={failure} />
-            {failure.retryable && <p className="sm">Not confirmed. Save again: it will not be recorded twice.</p>}
-          </>
-        )}
-        <Button type="submit" variant="primary" disabled={busy || conflict || disputed}>
-          {busy ? "Saving…" : "Save decision"}
-        </Button>
-      </form>
+          {failure && (
+            <>
+              <ErrorPanel failure={failure} />
+              {failure.retryable && <p className="sm">Not confirmed. Save again: it will not be recorded twice.</p>}
+            </>
+          )}
+          <Button type="submit" variant="primary" disabled={busy || conflict || disputed}>
+            {busy ? "Saving…" : "Save decision"}
+          </Button>
+          {latest && (
+            <Button variant="quiet" disabled={busy} onClick={cancel}>
+              Cancel
+            </Button>
+          )}
+        </form>
+      )}
     </section>
   );
 }

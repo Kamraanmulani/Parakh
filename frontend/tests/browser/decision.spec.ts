@@ -50,6 +50,23 @@ test("nothing is preselected, a reasoned decision is appended and survives a rel
   const summary = page.getByRole("region", { name: "Summary" });
   await expect(summary).toContainText("No score");
   await expect(summary).toContainText("75%");
+
+  // The reloaded page shows the saved decision, not an empty form.
+  await expect(panel(page)).toContainText("Request another screen: The frontend answer was lost.");
+  await expect(save(page)).toHaveCount(0);
+  const change = page.getByRole("button", { name: "Change decision" });
+  await change.click();
+  await expect(panel(page).getByRole("radio", { checked: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(save(page)).toHaveCount(0);
+  await change.click();
+  await choose(page, /^Reject/);
+  await reason(page).fill("Second look.");
+  await page.getByRole("checkbox").check();
+  await save(page).click();
+  await expect(panel(page)).toContainText("Saved as revision 2.");
+  await expect(panel(page)).toContainText("Reject: Second look.");
+  await expect(history(page).getByRole("listitem")).toHaveCount(2);
 });
 
 test("an unconfirmed save is repeated with the same key and recorded once", async ({ page }) => {
