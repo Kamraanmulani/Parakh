@@ -6,7 +6,7 @@ import type { z } from "zod";
 import { Steps } from "@/components/steps";
 import { Badge } from "@/components/ui/badge";
 import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { useInterviewSession } from "@/hooks/useInterviewSession";
 import type { CandidateSnapshot } from "@/lib/schemas/http";
@@ -43,7 +43,8 @@ const LINE_TAG: Record<Line["status"], string> = {
   unsaved: "Not confirmed as saved",
 };
 
-function Countdown({ deadline, budgetS }: { deadline: number | null; budgetS: number }) {
+/** `over`: the server's clock ran out, so nothing is left whatever this tab last heard. */
+function Countdown({ deadline, budgetS, over }: { deadline: number | null; budgetS: number; over: boolean }) {
   const [now, setNow] = useState(0);
   useEffect(() => {
     if (deadline === null) return;
@@ -56,7 +57,7 @@ function Countdown({ deadline, budgetS }: { deadline: number | null; budgetS: nu
       document.removeEventListener("visibilitychange", tick);
     };
   }, [deadline]);
-  const left = deadline === null || now === 0 ? budgetS * 1000 : deadline - now;
+  const left = over ? 0 : deadline === null || now === 0 ? budgetS * 1000 : deadline - now;
   return (
     <span className="rm-stat rm-time">
       <Icon name="clock" size="sm" />
@@ -113,6 +114,9 @@ export default function LiveRoom({ snapshot, onWithdrawn }: { snapshot: Snapshot
   const started = state.transport !== "idle" || !!state.stopped || state.ending;
   const status = roomStatus(state);
   const asked = state.notice?.action === "confirm_end";
+  const timeUp = state.stopped?.code === "DEADLINE_PASSED";
+  // Nothing more can happen here: the way on is the receipt.
+  const overForGood = timeUp || state.stopped?.code === "ATTEMPT_CLOSED";
 
   // A spoken request to end opens the same confirmation as the button; nothing ends by itself.
   useEffect(() => {
@@ -168,7 +172,7 @@ export default function LiveRoom({ snapshot, onWithdrawn }: { snapshot: Snapshot
           <b>AI interviewer</b> Automated, not a person
         </span>
         <div className="f fw ac g4">
-          <Countdown deadline={state.deadline} budgetS={snapshot.role.budgetS} />
+          <Countdown deadline={state.deadline} budgetS={snapshot.role.budgetS} over={timeUp} />
           <Indicators state={state} />
         </div>
       </div>
@@ -220,8 +224,13 @@ export default function LiveRoom({ snapshot, onWithdrawn }: { snapshot: Snapshot
           <Banner
             kind="bad"
             role="alert"
-            title={state.stopped.code === "DEADLINE_PASSED" ? "Time is up" : "Interview paused"}
+            title={timeUp ? "Time is up" : "Interview paused"}
             action={
+              overForGood ? (
+                <Link className={buttonVariants({ size: "sm" })} href={`/interview/${snapshot.attemptId}/complete`}>
+                  See your receipt
+                </Link>
+              ) : (
               state.stopped.retry &&
               (state.stopped.code === "FINISH_UNCONFIRMED" ? (
                 <div className="f fc g2">
@@ -237,6 +246,7 @@ export default function LiveRoom({ snapshot, onWithdrawn }: { snapshot: Snapshot
                   Reconnect
                 </Button>
               ))
+              )
             }
           >
             {state.stopped.message}

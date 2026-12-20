@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Hero, Steps } from "@/components/steps";
 import { CandidateAttempt } from "../../../candidate-attempt";
 
@@ -51,6 +52,9 @@ export default function Receipt({ id }: { id: string }) {
             <>
               <Hero icon="clock" tone="muted" title="Interview receipt">
                 <p>This interview has not finished</p>
+                <Link className="lnk" href={`/interview/${id}`}>
+                  Back to the interview
+                </Link>
               </Hero>
             </>
           );

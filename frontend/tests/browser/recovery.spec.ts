@@ -86,3 +86,36 @@ test("coming back online rejoins the same question", async ({ page, browser, con
   await expect(page.getByText("Connected", { exact: true })).toBeVisible();
   await expect(page.locator("#question-h")).toHaveText(asked!);
 });
+
+test("a refused finish keeps the retry, and time running out leads to the receipt page and back", async ({
+  page,
+  browser,
+}) => {
+  await connected(page, browser);
+  const room = page.url();
+
+  // What a server that cannot finish answers.
+  await page.route("**/api/v1/attempts/*/finish", (route) =>
+    route.fulfill({
+      status: 503,
+      json: { code: "NOT_IMPLEMENTED", message: "Not available.", retryable: false, requestId: "test" },
+    }),
+  );
+  await end(page);
+  await expect(page.getByText("Ending was not confirmed")).toBeVisible();
+  await expect(button(page, "Try ending again")).toBeVisible();
+
+  await page.route("**/api/v1/attempts/*/voice-ticket", (route) =>
+    route.fulfill({
+      status: 409,
+      json: { code: "DEADLINE_PASSED", message: "The interview time has ended.", retryable: false, requestId: "test" },
+    }),
+  );
+  await button(page, "Return to interview").click();
+  await expect(page.getByText("Time is up")).toBeVisible();
+  await expect(page.locator(".rm-time")).toContainText("0:00 left");
+  await page.getByRole("link", { name: "See your receipt" }).click();
+  await expect(page.getByText("This interview has not finished")).toBeVisible(); // the server still says live
+  await page.getByRole("link", { name: "Back to the interview" }).click();
+  await expect(page).toHaveURL(room);
+});

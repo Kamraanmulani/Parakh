@@ -253,7 +253,7 @@ export function roomStatus(s: RoomState): Status {
   if (!s.prompt) return say("Waiting for the first question", "It appears here.", "think");
   // Nothing is asked by the greeting or the closing line.
   if (s.prompt.kind === "opening") return say("Getting started", "The first question comes next.", "think");
-  if (s.prompt.kind === "closing") return say("That was the last question", "End the interview when you are ready.");
+  if (s.prompt.kind === "closing") return say("That was the last question", "Your receipt opens in a moment. You can also end the interview now.");
   return say("Your turn. I am listening", "Answer in your own words.", "listen");
 }
 
