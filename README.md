@@ -1,0 +1,1 @@
+﻿# Parakh - AI Voice Interviewer
