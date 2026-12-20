@@ -52,6 +52,12 @@ test("the header carries the logo and every icon link loads", async ({ page }) =
   const brand = page.locator("header .brand");
   await expect(brand).toHaveText("Parakh");
   await expect(brand.locator("svg")).toBeVisible();
+  await brand.click();
+  await expect(page).toHaveURL("/");
+  await page.goto("/join");
+  await expect(brand).toHaveText("Parakh");
+  await expect(page.locator("header a.brand")).toHaveCount(0); // candidates cannot click away
+  await page.goto("/login");
   const icons = await page
     .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
     .evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
