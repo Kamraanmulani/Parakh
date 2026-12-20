@@ -121,15 +121,15 @@ export function DecisionPanel({
   }
 
   return (
-    <section className="card f fc g4" aria-labelledby="decision-h">
+    <section className="card f fc g3" aria-labelledby="decision-h">
       <div>
         <h2 id="decision-h" className="h2">
           Your decision
         </h2>
         <p className="sm muted">
           {editing
-            ? "Nothing is chosen for you. The score and levels are evidence, not an outcome."
-            : "Saved for this report. A change is added beside it in the history."}
+            ? "Nothing is chosen for you."
+            : "A change is added to the history."}
         </p>
       </div>
 
@@ -178,7 +178,7 @@ export function DecisionPanel({
           </Button>
         </div>
       ) : (
-        <form className="f fc g4" noValidate onSubmit={save}>
+        <form className="f fc g3" noValidate onSubmit={save}>
           <fieldset className="plain f fc g2" aria-describedby={errors.outcome ? "decision-outcome-error" : undefined}>
             <legend className="lab">Outcome (required)</legend>
             {Object.entries(OUTCOMES).map(([value, { label, help }], n) => (
@@ -193,8 +193,8 @@ export function DecisionPanel({
                 />
                 <span>
                   <b>{label}</b>
-                  <br />
-                  <span className="sm muted">{help}</span>
+                  {/* Shown for the chosen outcome only, to keep the form short; always read out. */}
+                  <span className={draft.outcome === value ? "help sm muted" : "sr"}> {help}</span>
                 </span>
               </label>
             ))}

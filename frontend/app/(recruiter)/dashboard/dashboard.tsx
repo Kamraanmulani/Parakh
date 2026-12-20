@@ -10,6 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { api, call } from "@/lib/api";
 import { responses, type AttemptSummary } from "@/lib/schemas/http";
+import Quality from "./quality";
 import RoleDrawer from "./role-drawer";
 
 type Attempt = z.infer<typeof AttemptSummary>;
@@ -251,15 +252,7 @@ export default function Dashboard({ openRole }: { openRole: string | null }) {
         </div>
       </section>
 
-      <section aria-labelledby="quality" className="f fc g2">
-        <h2 id="quality" className="h2">
-          Interview quality
-        </h2>
-        <p className="note">
-          <Icon name="info" size="sm" />
-          Metrics are not available yet. Timing and quality figures appear once the server reports them.
-        </p>
-      </section>
+      <Quality />
 
       {roleId && <RoleDrawer key={roleId} roleId={roleId} onClose={close} />}
     </>

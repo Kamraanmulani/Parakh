@@ -166,3 +166,18 @@ test("a candidate cannot read or decide", async ({ page, browser }) => {
   await openReport(page, seeded.attemptId);
   await expect(history(page)).toContainText("No decision yet.");
 });
+
+test("the decision stays where it starts, with no scrollbar of its own", async ({ page }) => {
+  const seeded = seedReport("missing");
+  await page.setViewportSize({ width: 1536, height: 730 }); // a 1920x1080 laptop at 125%
+  await openReport(page, seeded.attemptId);
+  const aside = page.getByRole("complementary", { name: "Decision" });
+  const inPage = () => aside.evaluate((e) => Math.round(e.getBoundingClientRect().top + window.scrollY));
+  await expect(save(page)).toBeInViewport({ ratio: 1 }); // without any scrolling
+  const start = await inPage();
+  for (const y of [200, 500, 5000]) {
+    await aside.evaluate((_, to) => window.scrollTo(0, to), y);
+    expect(await inPage(), `scrolled to ${y}`).toBe(start);
+  }
+  expect(await aside.evaluate((e) => getComputedStyle(e).overflowY)).toBe("visible");
+});

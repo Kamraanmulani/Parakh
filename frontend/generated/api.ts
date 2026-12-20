@@ -11,10 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Endpoint
-         * @description Contract placeholder; local development only. Returns 503 until implemented.
-         */
+        /** Endpoint */
         get: operations["getAnalytics"];
         put?: never;
         post?: never;
@@ -116,10 +113,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Endpoint
-         * @description Contract placeholder; local development only. Returns 503 until implemented.
-         */
+        /** Endpoint */
         get: operations["getTimings"];
         put?: never;
         post?: never;

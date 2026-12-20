@@ -11,6 +11,7 @@ import type { Result } from "@/lib/api";
 import { isPublished, type Published, type Report as ReportData } from "@/lib/report";
 import { DecisionPanel, History } from "./decision";
 import { Findings } from "./findings";
+import { TurnTimings } from "./timings";
 
 export default function Report({ attemptId }: { attemptId: string }) {
   const { report, failure, retry, refresh } = useReport(attemptId);
@@ -48,6 +49,13 @@ export default function Report({ attemptId }: { attemptId: string }) {
       ) : (
         isPublished(report) && <Review report={report} refresh={refresh} />
       )}
+      {report && (
+        <TurnTimings
+          key={attemptId}
+          attemptId={attemptId}
+          {...(isPublished(report) ? { snapshotId: report.snapshotId, actions: report.actions } : {})}
+        />
+      )}
     </>
   );
 }
@@ -69,7 +77,7 @@ function Review({ report, refresh }: { report: Published; refresh: () => Promise
   }
 
   return (
-    <div className="split">
+    <div className="split report-split">
       <div>
         <Findings
           key={`${version}:${round}`}
@@ -80,10 +88,12 @@ function Review({ report, refresh }: { report: Published; refresh: () => Promise
         />
       </div>
       {/* Outside the keyed findings: a refreshed report must not discard a draft. */}
-      <aside className="side f fc g4" aria-label="Decision">
+      <aside className="side" aria-label="Decision">
         <DecisionPanel report={report} disputed={claims.size > 0} refresh={refresh} />
-        <History report={report} />
       </aside>
+      <div className="past">
+        <History report={report} />
+      </div>
     </div>
   );
 }

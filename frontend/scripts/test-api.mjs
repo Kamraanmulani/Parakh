@@ -24,7 +24,7 @@ const options = {
 
 const boot = spawnSync("uv", ["run", "python", "-m", "app.db.bootstrap"], options);
 if (boot.status !== 0) process.exit(boot.status ?? 1);
-spawn("uv", ["run", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8100"], options).on(
+spawn("uv", ["run", "uvicorn", "tests.browser_api:app", "--host", "127.0.0.1", "--port", "8100"], options).on(
   "exit",
   (code) => process.exit(code ?? 1),
 );
