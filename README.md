@@ -26,7 +26,7 @@ The candidate talks with an AI. The hiring manager reads a report where every sc
 
 **[Architecture](https://parakh-dwcw.onrender.com/architecture)** · **[Demo video](https://drive.google.com/file/d/1tUNBitf4UBjm2UUrRbywTuZbkQqDG4h3/view)**
 
-Recruiter sign-in for the [live app](https://parakh-dwcw.onrender.com/login): login `reviewer@gmail.com`, password `rev123456789`
+Recruiter sign-in: login `reviewer@gmail.com`, password `rev123456789`
 
 <sub>Free hosting: the first visit after a quiet spell takes about a minute.</sub>
 
@@ -47,7 +47,7 @@ First-round screens take hundreds of hours, differ from one interviewer to the n
 | Read the report: levels, quotes, gaps, suggested follow-up | Check microphone and speaker |
 | Advance, reject or request another screen, with a reason | Talk, interrupt, ask to repeat, or withdraw |
 
-## Assignment coverage
+## Assignment coverage (product requirements)
 
 | Requirement | How Parakh handles it | Status |
 | --- | --- | --- |
@@ -59,6 +59,25 @@ First-round screens take hundreds of hours, differ from one interviewer to the n
 | Trustworthy evaluation | Quotes checked against the transcript; code computes the score | Built |
 | Visibility into quality and responsiveness | Dashboard quality panel and per-turn timings | Built |
 | Foundation for 10,000+ interviews | Design and demand arithmetic on `/architecture` | **Not load tested** |
+
+## Features
+
+| Product requirement | Feature | What it does |
+| --- | --- | --- |
+| **Hiring team workflow** | Role setup and share link | Skills, rubric and time limit; one-time link |
+| | Review and decide | Advance, reject or screen again, with a reason |
+| **Natural candidate experience** | AI consent | Nothing is recorded before the candidate accepts |
+| | Time budget | Fixed deadline the model cannot change |
+| | Adaptive probing | Follows up on the answer, or moves on |
+| | Natural interruption | Talk over it and it stops |
+| | Durable resume | Refresh, drop or redeploy keeps your place |
+| **Trustworthy evaluations** | Clickable evidence | Each claim opens the exact words |
+| | Honest gaps | Missing answer means no overall score |
+| | Independent evaluator | Separate grading of the saved transcript |
+| | Hard to game | Manipulation flagged; code computes the score |
+| | Explainable questions | Shows why each question was asked |
+| **Operational readiness** | Quality and latency view | Reply wait, interruptions, recoveries |
+| | Foundation for scale | Durable state and job queues; not load tested at 10,000+ |
 
 ## Architecture
 
