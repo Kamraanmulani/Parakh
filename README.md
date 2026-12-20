@@ -26,6 +26,8 @@ The candidate talks with an AI. The hiring manager reads a report where every sc
 
 **[Architecture](https://parakh-dwcw.onrender.com/architecture)** · **[Demo video](https://drive.google.com/file/d/1tUNBitf4UBjm2UUrRbywTuZbkQqDG4h3/view)**
 
+Recruiter sign-in for the [live app](https://parakh-dwcw.onrender.com/login): login `reviewer@gmail.com`, password `rev123456789`
+
 <sub>Free hosting: the first visit after a quiet spell takes about a minute.</sub>
 
 </div>
