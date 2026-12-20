@@ -1,0 +1,29 @@
+# Local MongoDB: persistent single-node replica set "rs0" (transactions need a replica set).
+# Run from this directory:  docker compose up -d mongo
+# Host clients:   mongodb://127.0.0.1:${MONGO_HOST_PORT:-27017}/?replicaSet=rs0&directConnection=true
+# In-network:     mongodb://mongo:27017/?replicaSet=rs0
+# The host port is bound to loopback only. No credentials are stored in this file.
+services:
+  mongo:
+    image: mongo:7.0
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "127.0.0.1:${MONGO_HOST_PORT:-27017}:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # Initializes the set once (idempotent), then passes only when a writable primary exists.
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --eval
+          "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}) };
+          if (!db.hello().isWritablePrimary) quit(1)"
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  mongo-data:

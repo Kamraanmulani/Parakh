@@ -1,0 +1,32 @@
+# Docs, contracts and notes stay local; only the root README is tracked
+docs/
+contracts/
+*.md
+!/README.md
+
+# Secrets
+.env
+.env.*
+!.env.example
+!.env.probe.example
+
+# Local data, recordings and tool output
+.local/
+.github/
+backend/probe_audio/
+backend/probe_results/
+*.wav
+*.pcm
+*.raw
+
+# Dependencies, caches and build output
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.next*/
+test-results/
+playwright-report/
+frontend/public/worklets/
+next-env.d.ts
