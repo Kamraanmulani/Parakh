@@ -160,12 +160,14 @@ export function DecisionPanel({
 
       {!editing && latest ? (
         <div className="f fc g3">
-          <p className="sm">
-            <b>{OUTCOMES[latest.outcome].label}</b>: {latest.reason}
-          </p>
-          <p className="xs muted">
-            Revision {latest.revision} · {new Date(latest.createdAt).toLocaleString()}
-          </p>
+          <div className="saved">
+            <p>
+              <b>{OUTCOMES[latest.outcome].label}</b>: {latest.reason}
+            </p>
+            <p className="xs muted">
+              Revision {latest.revision} · {new Date(latest.createdAt).toLocaleString()}
+            </p>
+          </div>
           <Button
             onClick={() => {
               setSaved(null);
@@ -180,7 +182,7 @@ export function DecisionPanel({
           <fieldset className="plain f fc g2" aria-describedby={errors.outcome ? "decision-outcome-error" : undefined}>
             <legend className="lab">Outcome (required)</legend>
             {Object.entries(OUTCOMES).map(([value, { label, help }], n) => (
-              <label key={value} className={draft.outcome === value ? "rad sel" : "rad"} style={{ flex: "none" }}>
+              <label key={value} className={draft.outcome === value ? "rad sel" : "rad"}>
                 <input
                   id={n === 0 ? "decision-outcome" : undefined}
                   type="radio"
@@ -219,11 +221,11 @@ export function DecisionPanel({
                 const error = errors[`override-${r.criterionId}`];
                 return (
                   <div key={r.criterionId} className="f fc g2">
-                    <label className="f fw g2 ac sm">
+                    <label className="f g2 ac jb sm">
                       <span className="grow">{r.name}</span>
                       <select
                         className="inp"
-                        style={{ width: 160 }}
+                        style={{ width: 150, flex: "none" }}
                         aria-label={`Override level for ${r.name}`}
                         value={override?.level ?? ""}
                         onChange={(e) => setOverride(r.criterionId, { level: e.target.value })}
@@ -259,7 +261,7 @@ export function DecisionPanel({
                 <input
                   id="decision-acknowledged"
                   type="checkbox"
-                  style={{ width: 22, height: 22, flex: "none" }}
+                  className="check"
                   checked={draft.acknowledged}
                   aria-invalid={errors.acknowledged ? true : undefined}
                   onChange={(e) => set({ acknowledged: e.target.checked })}
@@ -310,7 +312,7 @@ export function History({ report }: { report: Published }) {
       {report.decisions.length === 0 ? (
         <p className="sm muted">No decision yet.</p>
       ) : (
-        <ol className="plain f fc g3" reversed>
+        <ol className="plain timeline f fc g3" reversed>
           {[...report.decisions].reverse().map((d) => (
             <li key={d.revision} className="f fc g1 sm">
               <span className="muted xs">

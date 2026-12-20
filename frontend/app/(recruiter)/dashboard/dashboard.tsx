@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import type { z } from "zod";
+import { PageHeader } from "@/components/page-header";
 import { PagedList } from "@/components/paged-list";
 import { Badge, type Tone } from "@/components/ui/badge";
-import { Banner } from "@/components/ui/banner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { api, call } from "@/lib/api";
@@ -22,12 +22,26 @@ const STATUS: Record<Attempt["status"], [Tone, string, string]> = {
   declined: ["", "ban", "Declined"],
   withdrawn: ["", "eye-off", "Withdrawn"],
 };
-const REPORT_TONE: Record<NonNullable<Attempt["reportStatus"]>, Tone> = {
-  ready: "ok",
-  needs_review: "warn",
-  failed: "bad",
-  pending: "ai",
+const REPORT: Record<NonNullable<Attempt["reportStatus"]>, [Tone, string]> = {
+  ready: ["ok", "Ready"],
+  needs_review: ["warn", "Needs review"],
+  failed: ["bad", "Failed"],
+  pending: ["ai", "Evaluating"],
 };
+const DECISION: Record<NonNullable<Attempt["decision"]>, string> = {
+  advance: "Advance",
+  reject: "Reject",
+  rescreen: "Another screen",
+};
+
+const initials = (name: string | null) =>
+  (name ?? "?")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => Array.from(part)[0])
+    .join("")
+    .toUpperCase();
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
@@ -66,56 +80,68 @@ export default function Dashboard({ openRole }: { openRole: string | null }) {
     window.history.replaceState(null, "", "/dashboard");
   }
 
+  const filtered = Boolean(roleFilter || status);
+  const report = (attempt: Attempt) => (attempt.reportStatus ? REPORT[attempt.reportStatus] : null);
+
   return (
     <>
-      <div className="f jb ac fw g3">
-        <h1 className="h1">Dashboard</h1>
+      <PageHeader title="Dashboard" subtitle="Publish a role, invite a candidate, review the evidence.">
         <Link className={buttonVariants({ variant: "primary" })} href="/roles/new">
           <Icon name="plus" size="sm" />
           Create role
         </Link>
-      </div>
+      </PageHeader>
 
-      <section aria-labelledby="roles" className="f fc g2">
+      <section aria-labelledby="roles" className="f fc g3">
         <h2 id="roles" className="h2">
           Roles
         </h2>
-        <PagedList
-          load={roles}
-          empty="No roles yet. Create a role first, then invite a candidate."
-          itemKey={(role) => role.roleId}
-          columns={
-            <>
-              <span style={{ flex: "2 1 200px" }}>Role</span>
-              <span style={{ flex: "1 1 100px" }}>Minutes</span>
-              <span style={{ flex: "1 1 100px" }}>Published</span>
-              <span style={{ flex: "0 0 120px" }} />
-            </>
-          }
-          render={(role) => (
-            <>
-              <span style={{ flex: "2 1 200px" }}>
-                <b className="b">{role.title}</b>
-              </span>
-              <span style={{ flex: "1 1 100px" }}>{Math.round(role.budgetS / 60)} min</span>
-              <span style={{ flex: "1 1 100px" }}>{day(role.createdAt)}</span>
-              <span style={{ flex: "0 0 120px" }}>
-                <Button size="sm" aria-label={`Open role ${role.title}`} onClick={() => setRoleId(role.roleId)}>
-                  Open role
-                </Button>
-              </span>
-            </>
-          )}
-        />
+        <div className="panel g-roles">
+          <PagedList
+            load={roles}
+            empty={
+              <div className="empty">
+                <Icon name="file" />
+                <span>No roles yet. Create a role first, then invite a candidate.</span>
+              </div>
+            }
+            itemKey={(role) => role.roleId}
+            columns={
+              <>
+                <span>Role</span>
+                <span>Length</span>
+                <span>Published</span>
+                <span />
+              </>
+            }
+            render={(role) => (
+              <>
+                <span>
+                  <b className="b">{role.title}</b>
+                </span>
+                <span className="quiet">{Math.round(role.budgetS / 60)} min</span>
+                <span className="quiet">
+                  <span className="col">Published </span>
+                  {day(role.createdAt)}
+                </span>
+                <span className="end">
+                  <Button size="sm" aria-label={`Open role ${role.title}`} onClick={() => setRoleId(role.roleId)}>
+                    Open role
+                  </Button>
+                </span>
+              </>
+            )}
+          />
+        </div>
       </section>
 
-      <section aria-labelledby="attempts" className="f fc g2">
-        <div className="f jb ac fw g3">
-          <h2 id="attempts" className="h2">
-            Attempts
-          </h2>
-          <div className="f fw g3 ac">
-            <label className="f ac g2 sm">
+      <section aria-labelledby="attempts" className="f fc g3">
+        <h2 id="attempts" className="h2">
+          Attempts
+        </h2>
+        <div className="panel g-attempts">
+          <div className="toolbar">
+            <label>
               Role{" "}
               <select className="sel" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
                 <option value="">All roles</option>
@@ -126,7 +152,7 @@ export default function Dashboard({ openRole }: { openRole: string | null }) {
                 ))}
               </select>
             </label>
-            <label className="f ac g2 sm">
+            <label>
               Status{" "}
               <select
                 className="sel"
@@ -141,67 +167,98 @@ export default function Dashboard({ openRole }: { openRole: string | null }) {
                 ))}
               </select>
             </label>
+            {filtered && (
+              <Button
+                size="sm"
+                variant="quiet"
+                onClick={() => {
+                  setRoleFilter("");
+                  setStatus("");
+                }}
+              >
+                Clear filters
+              </Button>
+            )}
           </div>
-        </div>
-        <PagedList
-          key={`${roleFilter}:${status}:${reload}`}
-          load={attempts}
-          empty={roleFilter || status ? "No attempts match these filters." : "No attempts yet."}
-          itemKey={(attempt) => attempt.attemptId}
-          columns={
-            <>
-              <span style={{ flex: "2 1 180px" }}>Candidate</span>
-              <span style={{ flex: "1 1 140px" }}>Attempt</span>
-              <span style={{ flex: "1 1 130px" }}>Report</span>
-              <span style={{ flex: "1 1 110px" }}>Decision</span>
-              <span style={{ flex: "0 0 96px" }} />
-            </>
-          }
-          render={(attempt) => {
-            const [tone, icon, label] = STATUS[attempt.status];
-            return (
+          <PagedList
+            key={`${roleFilter}:${status}:${reload}`}
+            load={attempts}
+            empty={
+              <div className="empty">
+                <Icon name={filtered ? "filter" : "user"} />
+                <span>{filtered ? "No attempts match these filters." : "No attempts yet."}</span>
+              </div>
+            }
+            itemKey={(attempt) => attempt.attemptId}
+            columns={
               <>
-                <span style={{ flex: "2 1 180px" }}>
-                  <b className="b">{attempt.candidateAlias ?? "Unnamed candidate"}</b>
-                  <br />
-                  <span className="sm muted">
-                    {attempt.title}
-                    {attempt.startedAt && ` · ${day(attempt.startedAt)}`}
-                  </span>
-                </span>
-                <span style={{ flex: "1 1 140px" }}>
-                  <Badge tone={tone} icon={icon}>
-                    {label}
-                  </Badge>
-                </span>
-                <span style={{ flex: "1 1 130px" }}>
-                  <Badge tone={attempt.reportStatus ? REPORT_TONE[attempt.reportStatus] : ""}>
-                    {attempt.reportStatus ? `Report ${attempt.reportStatus.replace("_", " ")}` : "No report"}
-                  </Badge>
-                </span>
-                <span className="sm" style={{ flex: "1 1 110px" }}>
-                  Decision: {attempt.decision ?? "none"}
-                </span>
-                <span style={{ flex: "0 0 96px" }}>
-                  {attempt.reportStatus && (
-                    <Link href={`/reports/${attempt.attemptId}`} className={buttonVariants({ size: "sm" })}>
-                      Review
-                    </Link>
-                  )}
-                </span>
+                <span>Candidate</span>
+                <span>Attempt</span>
+                <span>Report</span>
+                <span>Decision</span>
+                <span />
               </>
-            );
-          }}
-        />
+            }
+            render={(attempt) => {
+              const [tone, icon, label] = STATUS[attempt.status];
+              return (
+                <>
+                  <span className="who">
+                    <span className="avatar" aria-hidden="true">
+                      {initials(attempt.candidateAlias)}
+                    </span>
+                    <span>
+                      <b className="b">{attempt.candidateAlias ?? "Unnamed candidate"}</b>
+                      <br />
+                      <span className="sm muted">
+                        {attempt.title}
+                        {attempt.startedAt && ` · ${day(attempt.startedAt)}`}
+                      </span>
+                    </span>
+                  </span>
+                  <span>
+                    <span className="col">Attempt: </span>
+                    <Badge tone={tone} icon={icon}>
+                      {label}
+                    </Badge>
+                  </span>
+                  <span>
+                    <span className="col">Report: </span>
+                    <Badge tone={report(attempt)?.[0]}>{report(attempt)?.[1] ?? "No report"}</Badge>
+                  </span>
+                  <span className="quiet">
+                    <span className="col">Decision: </span>
+                    {attempt.decision ? (
+                      DECISION[attempt.decision]
+                    ) : (
+                      <>
+                        <span aria-hidden="true">—</span>
+                        <span className="sr">none</span>
+                      </>
+                    )}
+                  </span>
+                  <span className="end">
+                    {attempt.reportStatus && (
+                      <Link href={`/reports/${attempt.attemptId}`} className={buttonVariants({ size: "sm" })}>
+                        Review
+                      </Link>
+                    )}
+                  </span>
+                </>
+              );
+            }}
+          />
+        </div>
       </section>
 
       <section aria-labelledby="quality" className="f fc g2">
         <h2 id="quality" className="h2">
           Interview quality
         </h2>
-        <Banner title="Metrics are not available yet">
-          Timing and quality figures appear once the server reports them.
-        </Banner>
+        <p className="note">
+          <Icon name="info" size="sm" />
+          Metrics are not available yet. Timing and quality figures appear once the server reports them.
+        </p>
       </section>
 
       {roleId && <RoleDrawer key={roleId} roleId={roleId} onClose={close} />}

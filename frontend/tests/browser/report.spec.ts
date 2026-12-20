@@ -37,6 +37,9 @@ test("full support shows 70.00, and an exact quote opens highlighted with its qu
 
   await page.getByText("How this was assessed").click();
   await expect(page.getByText("scripted-model")).toBeVisible();
+
+  await page.getByRole("main").getByRole("link", { name: "Dashboard" }).click();
+  await expect(page).toHaveURL("/dashboard");
 });
 
 test("a corrected answer is linked, and a quote after an emoji is highlighted exactly", async ({ page }) => {

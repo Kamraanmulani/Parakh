@@ -35,44 +35,53 @@ export default function RoleDrawer({ roleId, onClose }: { roleId: string; onClos
   return (
     <dialog ref={dialog} className="drawer-d" aria-labelledby="drawer-title" onClose={onClose}>
       <div className="dpanel">
-        <div className="f jb as g3">
+        <div className="drawer-head">
           <div>
             <div className="eyebrow">Role · read only</div>
             <h2 id="drawer-title" className="h2">
               {state.status === "ready" ? state.data.title : "Role"}
             </h2>
+            {state.status === "ready" && (
+              <p className="sm muted">
+                {state.data.level} · {Math.round(state.data.budgetS / 60)} minutes · English (India)
+              </p>
+            )}
           </div>
           <Button size="sm" aria-label="Close role details" onClick={() => dialog.current?.close()}>
             <Icon name="x" size="sm" />
             Close
           </Button>
         </div>
-        <ResourceView state={state} retry={retry}>
-          {(role) => (
-            <>
-              <p className="sm muted">
-                {role.level} · {Math.round(role.budgetS / 60)} minutes · English (India)
-              </p>
-              <div>
-                <h3 className="h3">Skills and weights</h3>
-                {role.criteria.map((criterion) => (
-                  <div className="kv" key={criterion.criterionId}>
-                    <span>{criterion.name}</span>
-                    <span>{criterion.weightBp / 100}%</span>
+        <div className="drawer-body">
+          <ResourceView state={state} retry={retry}>
+            {(role) => (
+              <>
+                <section className="f fc g2" aria-labelledby="skills-h">
+                  <div className="f jb ac fw g2">
+                    <h3 id="skills-h" className="h3">
+                      Skills and weights
+                    </h3>
+                    <Link className={buttonVariants({ size: "sm" })} href={`/roles/new?copy=${roleId}`}>
+                      <Icon name="copy" size="sm" />
+                      Copy to new role
+                    </Link>
                   </div>
-                ))}
-                <p className="hint">Published roles cannot be edited. Copy it to change anything.</p>
-              </div>
-              <Link className={buttonVariants()} href={`/roles/new?copy=${roleId}`}>
-                <Icon name="copy" size="sm" />
-                Copy to new role
-              </Link>
-              <hr className="sep" />
-              <Invite roleId={roleId} onCreated={() => setRevision((n) => n + 1)} />
-              <Invitations key={revision} roleId={roleId} />
-            </>
-          )}
-        </ResourceView>
+                  <div>
+                    {role.criteria.map((criterion) => (
+                      <div className="kv" key={criterion.criterionId}>
+                        <span>{criterion.name}</span>
+                        <span>{criterion.weightBp / 100}%</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="hint">Published roles cannot be edited. Copy it to change anything.</p>
+                </section>
+                <Invite roleId={roleId} onCreated={() => setRevision((n) => n + 1)} />
+                <Invitations key={revision} roleId={roleId} />
+              </>
+            )}
+          </ResourceView>
+        </div>
       </div>
     </dialog>
   );
@@ -163,17 +172,19 @@ function Invite({ roleId, onCreated }: { roleId: string; onCreated: () => void }
           <Banner kind="warn" role="status" title="Copy this link now">
             It is shown once and cannot be shown again.
           </Banner>
-          <div className="linkbox" ref={link} data-testid="share-url">
-            {url}
-          </div>
-          <div className="f fw g2 ac">
-            <Button onClick={() => copy(url)}>
-              <Icon name={copied === "yes" ? "check" : "copy"} size="sm" />
-              {copied === "yes" ? "Copied" : "Copy link"}
-            </Button>
-            <Button variant="quiet" onClick={() => setCreated(null)}>
-              Hide link
-            </Button>
+          <div className="linkrow">
+            <div className="linkbox" ref={link} data-testid="share-url">
+              {url}
+            </div>
+            <div>
+              <Button size="sm" onClick={() => copy(url)}>
+                <Icon name={copied === "yes" ? "check" : "copy"} size="sm" />
+                {copied === "yes" ? "Copied" : "Copy link"}
+              </Button>
+              <Button size="sm" variant="quiet" onClick={() => setCreated(null)}>
+                Hide link
+              </Button>
+            </div>
           </div>
           {copied === "failed" && (
             <Banner kind="bad" title="Copy failed">
@@ -218,7 +229,7 @@ function Invitations({ roleId }: { roleId: string }) {
       {failure && <ErrorPanel failure={failure} />}
       <PagedList
         load={load}
-        empty="No invitations yet."
+        empty={<div className="empty">No invitations yet.</div>}
         itemKey={(item) => item.invitationId}
         render={(item) => {
           const status = revoked.includes(item.invitationId) ? "revoked" : item.status;
@@ -234,7 +245,7 @@ function Invitations({ roleId }: { roleId: string }) {
               {status === "active" && (
                 <Button
                   size="sm"
-                  variant="outlineDanger"
+                  variant="quietDanger"
                   aria-label={`Revoke invitation for ${name}`}
                   onClick={() => revoke(item.invitationId)}
                 >

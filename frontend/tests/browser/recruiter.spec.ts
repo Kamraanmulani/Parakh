@@ -19,6 +19,17 @@ test("invalid weights are refused on the page and nothing is sent", async ({ pag
   expect(posts).toEqual([]);
 });
 
+test("a missing scoring level is named beside its own field", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/roles/new");
+  await page.getByRole("button", { name: "Full-stack · 20 min" }).click();
+  const level = skill(page, 1).getByLabel("Level 2");
+  await level.fill("");
+  await page.getByRole("button", { name: "Publish role" }).click();
+  await expect(level).toBeFocused();
+  await expect(level).toHaveAccessibleDescription("Skill 1: write the level 2 anchor.");
+});
+
 test("a lost response and a double press publish one role", async ({ page }) => {
   await signIn(page);
   await page.goto("/roles/new");

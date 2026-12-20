@@ -10,11 +10,14 @@ export function Shell({
   tabs,
   actions,
   width = "wide",
+  className = "",
   children,
 }: {
   tabs?: ReactNode;
   actions?: ReactNode;
   width?: keyof typeof WIDTHS;
+  /** A scope for page-family styles, such as "rec". */
+  className?: string;
   children: ReactNode;
 }) {
   return (
@@ -28,7 +31,7 @@ export function Shell({
         )}
         {actions && <div className="hd-r">{actions}</div>}
       </header>
-      <main id="main" tabIndex={-1} className={WIDTHS[width]}>
+      <main id="main" tabIndex={-1} className={`${WIDTHS[width]} ${className}`}>
         {children}
       </main>
     </>

@@ -7,6 +7,7 @@
 @import "tw-animate-css";
 /* Unlayered on purpose: the design's component classes win over utilities. */
 @import "./design.css";
+@import "./recruiter.css";
 
 /* Keeps anchors and focused fields clear of the sticky header. */
 html {

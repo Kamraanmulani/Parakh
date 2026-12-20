@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { PageHeader } from "@/components/page-header";
 import { ErrorPanel, Loading } from "@/components/states";
+import { Badge } from "@/components/ui/badge";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { useReport } from "@/hooks/useReport";
@@ -14,10 +16,16 @@ export default function Report({ attemptId }: { attemptId: string }) {
   const { report, failure, retry, refresh } = useReport(attemptId);
   return (
     <>
-      <div>
-        <h1 className="h1">Report</h1>
-        <p className="tagline">Every score, backed by their words.</p>
-      </div>
+      <PageHeader title="Report" subtitle="Every score, backed by their words." back>
+        {report && isPublished(report) && (
+          <Badge
+            tone={report.status === "ready" ? "ok" : "warn"}
+            icon={report.status === "ready" ? "check-circle" : "alert"}
+          >
+            {report.status === "ready" ? "Ready" : "Needs review"}
+          </Badge>
+        )}
+      </PageHeader>
       {failure && <ErrorPanel failure={failure} onRetry={retry} />}
       {!report ? (
         !failure && <Loading />
@@ -61,8 +69,8 @@ function Review({ report, refresh }: { report: Published; refresh: () => Promise
   }
 
   return (
-    <div className="f fw g5 as">
-      <div style={{ flex: "999 1 520px", minWidth: 0 }}>
+    <div className="split">
+      <div>
         <Findings
           key={`${version}:${round}`}
           report={report}
@@ -72,7 +80,7 @@ function Review({ report, refresh }: { report: Published; refresh: () => Promise
         />
       </div>
       {/* Outside the keyed findings: a refreshed report must not discard a draft. */}
-      <aside className="f fc g4" style={{ flex: "1 1 320px", minWidth: 0 }} aria-label="Decision">
+      <aside className="side f fc g4" aria-label="Decision">
         <DecisionPanel report={report} disputed={claims.size > 0} refresh={refresh} />
         <History report={report} />
       </aside>

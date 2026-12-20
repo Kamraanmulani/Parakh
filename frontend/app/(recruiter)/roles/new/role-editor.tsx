@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useState, type FormEvent } from "react";
+import { Fragment, useCallback, useState, type FormEvent } from "react";
+import { PageHeader } from "@/components/page-header";
 import { ErrorPanel, ResourceView } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
 import { Banner } from "@/components/ui/banner";
@@ -85,28 +85,27 @@ function Form({ heading, initial }: { heading: string; initial: () => roles.Role
 
   const count = problems.length === 1 ? "1 thing" : `${problems.length} things`;
 
+  const needed = roles.neededSeconds(draft);
+
   return (
     <>
-      <div>
-        <Link className="lnk sm" href="/dashboard">
-          <Icon name="arrow-l" size="sm" /> Dashboard
-        </Link>
-        <h1 className="h1">{heading}</h1>
-      </div>
+      <PageHeader title={heading} subtitle="Set the skills and questions the AI interviewer will use." back />
 
-      <div className="f fw g3 ac" role="group" aria-label="Start from a preset">
-        <span className="sm muted">Start from:</span>
+      <div className="template" role="group" aria-label="Start from a preset">
+        <span className="sm muted">Start from a template</span>
         <Button size="sm" onClick={() => load(roles.cachePreset())}>
-          Cache demo · 2 min
+          <b>Cache demo</b>
+          <span className="muted"> · 2 min</span>
         </Button>
         <Button size="sm" onClick={() => load(roles.fullStackPreset())}>
-          Full-stack · 20 min
+          <b>Full-stack</b>
+          <span className="muted"> · 20 min</span>
         </Button>
       </div>
 
       {problems.length > 0 && (
         <Banner kind="bad" title={`Fix ${count} before publishing`}>
-          <ul style={{ margin: "4px 0 0", paddingLeft: 20, listStyle: "disc" }}>
+          <ul className="bullets">
             {problems.map((p) => (
               <li key={`${p.path}:${p.message}`}>{p.message}</li>
             ))}
@@ -115,11 +114,11 @@ function Form({ heading, initial }: { heading: string; initial: () => roles.Role
       )}
       {failure && !failure.fields.length && <ErrorPanel failure={failure} />}
 
-      <form noValidate onSubmit={publish} className="f fw g5 as" aria-label="Role">
-        <div className="f fc g5" style={{ flex: "999 1 560px", minWidth: 0 }}>
+      <form noValidate onSubmit={publish} className="split" aria-label="Role">
+        <div className="f fc g5">
           <section className="card f fc g4" aria-labelledby="role-h">
             <h2 id="role-h" className="h2">
-              Role
+              Role details
             </h2>
             <Field id={roles.controlId("title")} label="Title" error={error("title")}>
               <input
@@ -129,26 +128,20 @@ function Form({ heading, initial }: { heading: string; initial: () => roles.Role
                 onChange={(e) => set({ title: e.target.value })}
               />
             </Field>
-            <div className="f fw g4">
-              <Field id="level" label="Level" className="grow">
+            <div className="cols3">
+              <Field id="level" label="Level">
                 <select id="level" className="inp" value={draft.level} onChange={(e) => set({ level: e.target.value })}>
                   {(roles.LEVELS.includes(draft.level) ? roles.LEVELS : [...roles.LEVELS, draft.level]).map((level) => (
                     <option key={level}>{level}</option>
                   ))}
                 </select>
               </Field>
-              <Field id="language" label="Language" hint="The only language in this version." className="grow">
+              <Field id="language" label="Language" hint="The only language in this version.">
                 <select {...describe("language", true)} className="inp">
                   <option>English (India)</option>
                 </select>
               </Field>
-              <Field
-                id={roles.controlId("budgetS")}
-                label="Minutes"
-                hint="2 to 20 minutes."
-                error={error("budgetS")}
-                className="grow"
-              >
+              <Field id={roles.controlId("budgetS")} label="Minutes" hint="2 to 20 minutes." error={error("budgetS")}>
                 <input
                   {...control("budgetS", "hint")}
                   className="inp"
@@ -174,29 +167,33 @@ function Form({ heading, initial }: { heading: string; initial: () => roles.Role
             const at = `criteria.${i}`;
             return (
               <section className="sk" key={skill.key} aria-label={`Skill ${i + 1}`}>
-                <div className="f jb ac fw g3">
-                  <h2 className="h2">Skill {i + 1}</h2>
+                <div className="skill-head">
+                  <span className="num-dot" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <div className="grow">
+                    <h2 className="h2">Skill {i + 1}</h2>
+                    <p className="sm muted">
+                      {skill.name || "Unnamed skill"} · {skill.weight || 0}%
+                    </p>
+                  </div>
                   {draft.criteria.length > 1 && (
                     <Button
-                      variant="outlineDanger"
+                      variant="quietDanger"
                       size="sm"
+                      aria-label={`Remove skill ${i + 1}`}
                       onClick={() => {
                         set({ criteria: draft.criteria.filter((c) => c.key !== skill.key) });
                         setProblems([]);
                       }}
                     >
                       <Icon name="trash" size="sm" />
-                      Remove skill {i + 1}
+                      Remove
                     </Button>
                   )}
                 </div>
-                <div className="f fw g4">
-                  <Field
-                    id={roles.controlId(`${at}.name`)}
-                    label="Skill name"
-                    error={error(`${at}.name`)}
-                    className="grow"
-                  >
+                <div className="cols-name">
+                  <Field id={roles.controlId(`${at}.name`)} label="Skill name" error={error(`${at}.name`)}>
                     <input
                       {...control(`${at}.name`)}
                       className="inp"
@@ -218,80 +215,95 @@ function Form({ heading, initial }: { heading: string; initial: () => roles.Role
                   </Field>
                 </div>
 
-                <fieldset className="plain f fc g2">
-                  <legend className="lab">Four ordered anchors</legend>
+                <fieldset className="plain part">
+                  <legend className="part-t">Scoring levels</legend>
                   <p className="hint">
                     Level 0 is the weakest evidence, level 3 the strongest. Reviewers see these. Candidates never do.
                   </p>
-                  {skill.anchors.map((anchor, level) => {
-                    const path = `${at}.anchors.${level}`;
-                    return (
-                      <div className="f ac g3" key={level}>
-                        <label className="lv nos" htmlFor={roles.controlId(path)} style={{ width: 76 }}>
-                          Level {level}
-                        </label>
-                        <input
-                          {...control(path)}
-                          className="inp grow"
-                          value={anchor}
-                          onChange={(e) =>
-                            setSkill(i, { anchors: skill.anchors.map((a, j) => (j === level ? e.target.value : a)) })
-                          }
-                        />
-                      </div>
-                    );
-                  })}
+                  <div className="ladder">
+                    {skill.anchors.map((anchor, level) => {
+                      const path = `${at}.anchors.${level}`;
+                      const problem = error(path);
+                      return (
+                        <Fragment key={level}>
+                          <label className="lv" htmlFor={roles.controlId(path)}>
+                            Level {level}
+                          </label>
+                          <div className="f fc g1">
+                            <input
+                              {...control(path)}
+                              className="inp"
+                              value={anchor}
+                              onChange={(e) =>
+                                setSkill(i, {
+                                  anchors: skill.anchors.map((a, j) => (j === level ? e.target.value : a)),
+                                })
+                              }
+                            />
+                            {problem && (
+                              <p className="err" id={`${roles.controlId(path)}-error`}>
+                                <Icon name="alert" size="sm" />
+                                {problem}
+                              </p>
+                            )}
+                          </div>
+                        </Fragment>
+                      );
+                    })}
+                  </div>
                 </fieldset>
 
-                <Field
-                  id={roles.controlId(`${at}.coreQuestion`)}
-                  label="Core question"
-                  error={error(`${at}.coreQuestion`)}
-                >
-                  <textarea
-                    {...control(`${at}.coreQuestion`)}
-                    className="inp"
-                    value={skill.coreQuestion}
-                    onChange={(e) => setSkill(i, { coreQuestion: e.target.value })}
-                  />
-                </Field>
-
-                <Field
-                  id={roles.controlId(`${at}.probeLimit`)}
-                  label="Probe limit"
-                  hint={
-                    short
-                      ? "Under 5 minutes: at most 1 probe per skill."
-                      : "Up to 2 follow-ups if the answer lacks evidence."
-                  }
-                  error={error(`${at}.probeLimit`)}
-                >
-                  <select
-                    {...control(`${at}.probeLimit`, "hint")}
-                    className="inp"
-                    value={short ? Math.min(skill.probeLimit, 1) : skill.probeLimit}
-                    onChange={(e) => setSkill(i, { probeLimit: Number(e.target.value) })}
+                <div className="part">
+                  <Field
+                    id={roles.controlId(`${at}.coreQuestion`)}
+                    label="Core question"
+                    error={error(`${at}.coreQuestion`)}
                   >
-                    <option value={0}>0 probes</option>
-                    <option value={1}>1 probe</option>
-                    <option value={2} disabled={short}>
-                      2 probes
-                    </option>
-                  </select>
-                </Field>
+                    <textarea
+                      {...control(`${at}.coreQuestion`)}
+                      className="inp"
+                      value={skill.coreQuestion}
+                      onChange={(e) => setSkill(i, { coreQuestion: e.target.value })}
+                    />
+                  </Field>
+                </div>
 
-                <div className="f fc g2">
-                  <h3 className="h3">
+                <div className="part">
+                  <h3 className="part-t">Follow-ups</h3>
+                  <Field
+                    id={roles.controlId(`${at}.probeLimit`)}
+                    label="Probe limit"
+                    hint={
+                      short
+                        ? "Under 5 minutes: at most 1 probe per skill."
+                        : "Up to 2 follow-ups if the answer lacks evidence."
+                    }
+                    error={error(`${at}.probeLimit`)}
+                  >
+                    <select
+                      {...control(`${at}.probeLimit`, "hint")}
+                      className="inp"
+                      value={short ? Math.min(skill.probeLimit, 1) : skill.probeLimit}
+                      onChange={(e) => setSkill(i, { probeLimit: Number(e.target.value) })}
+                    >
+                      <option value={0}>0 probes</option>
+                      <option value={1}>1 probe</option>
+                      <option value={2} disabled={short}>
+                        2 probes
+                      </option>
+                    </select>
+                  </Field>
+                  <h4 className="lab">
                     Probe questions <span className="muted">(optional)</span>
-                  </h3>
+                  </h4>
                   {skill.probes.map((probe, j) => {
                     const code = `${at}.probes.${j}.gapCode`;
                     const text = `${at}.probes.${j}.text`;
                     const change = (next: Partial<typeof probe>) =>
                       setSkill(i, { probes: skill.probes.map((p, k) => (k === j ? { ...p, ...next } : p)) });
                     return (
-                      <div className="f fw g3 as" key={j}>
-                        <Field id={roles.controlId(code)} label="Gap code" error={error(code)} className="grow">
+                      <div className="probe" key={j}>
+                        <Field id={roles.controlId(code)} label="Gap code" error={error(code)}>
                           <input
                             {...control(code)}
                             className="inp mono"
@@ -299,7 +311,7 @@ function Form({ heading, initial }: { heading: string; initial: () => roles.Role
                             onChange={(e) => change({ gapCode: e.target.value })}
                           />
                         </Field>
-                        <Field id={roles.controlId(text)} label="Probe question" error={error(text)} className="grow">
+                        <Field id={roles.controlId(text)} label="Probe question" error={error(text)}>
                           <input
                             {...control(text)}
                             className="inp"
@@ -308,7 +320,8 @@ function Form({ heading, initial }: { heading: string; initial: () => roles.Role
                           />
                         </Field>
                         <Button
-                          size="sm"
+                          variant="quietDanger"
+                          className="btn-icon"
                           aria-label={`Remove probe ${j + 1} of skill ${i + 1}`}
                           onClick={() => setSkill(i, { probes: skill.probes.filter((_, k) => k !== j) })}
                         >
@@ -332,8 +345,9 @@ function Form({ heading, initial }: { heading: string; initial: () => roles.Role
             );
           })}
 
-          <div className="f fw g3 ac">
+          <div className="addrow">
             <Button
+              variant="quiet"
               disabled={draft.criteria.length >= roles.MAX_CRITERIA}
               onClick={() => set({ criteria: [...draft.criteria, roles.emptyCriterion()] })}
             >
@@ -346,8 +360,8 @@ function Form({ heading, initial }: { heading: string; initial: () => roles.Role
           </div>
         </div>
 
-        <aside className="sum f fc g4" style={{ flex: "1 1 300px", minWidth: 0 }} aria-label="Summary">
-          <section className="card f fc g3">
+        <aside className="card summary-side" aria-label="Summary">
+          <div className="f fc g2">
             <h2 className="h3">Weights</h2>
             <div className="f ac jb fw g2">
               <span className="num">{total / 100}%</span>
@@ -367,14 +381,16 @@ function Form({ heading, initial }: { heading: string; initial: () => roles.Role
                 }}
               />
             </div>
+          </div>
+          <div className="scroll">
             {draft.criteria.map((skill) => (
               <div className="kv" key={skill.key}>
                 <span>{skill.name || "Unnamed skill"}</span>
                 <span>{skill.weight || 0}%</span>
               </div>
             ))}
-          </section>
-          <section className="card f fc g2">
+          </div>
+          <div>
             <h2 className="h3">Time</h2>
             <div className="kv">
               <span>Interview length</span>
@@ -382,9 +398,9 @@ function Form({ heading, initial }: { heading: string; initial: () => roles.Role
             </div>
             <div className="kv">
               <span>Needed at least</span>
-              <span>{roles.neededSeconds(draft)} s</span>
+              <span>{needed < 60 ? `${needed} s` : `${Math.floor(needed / 60)} min ${needed % 60} s`}</span>
             </div>
-          </section>
+          </div>
           <div className="f fc g2">
             <Button type="submit" variant="primary" disabled={busy}>
               <Icon name={busy ? "loader" : "check"} size="sm" />

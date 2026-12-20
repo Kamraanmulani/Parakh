@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { LevelMeter } from "@/components/level-meter";
 import { Badge } from "@/components/ui/badge";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
@@ -46,8 +47,8 @@ export function Findings({
   const missing = report.ratings.filter((r) => r.status !== "supported");
   return (
     <div className="f fc g5" id="findings" tabIndex={-1}>
-      <section className="card f fw g5" aria-label="Summary">
-        <div style={{ flex: "1 1 180px" }}>
+      <section className="card scores" aria-label="Summary">
+        <div>
           <div className="eyebrow">Overall score</div>
           {report.overall === null ? (
             <>
@@ -63,19 +64,20 @@ export function Findings({
             </div>
           )}
         </div>
-        <div style={{ flex: "1 1 180px" }}>
+        <div>
           <div className="eyebrow">Evidence coverage</div>
           <div className="big">{coverage}%</div>
           <div className="bar" role="img" aria-label={`Coverage ${coverage} percent`}>
             <i style={{ width: `${coverage}%` }} />
           </div>
         </div>
-        <div style={{ flex: "1 1 220px" }}>
+        <div>
           <div className="eyebrow">Levels (out of 3)</div>
-          <ul className="plain f fc g1">
+          <ul className="plain levels f fc g1">
             {report.ratings.map((r) => (
-              <li key={r.criterionId} className="f jb g3 sm">
+              <li key={r.criterionId} className="sm">
                 <span>{r.name}</span>
+                <LevelMeter level={r.level} />
                 <b>{r.level === null ? "Insufficient evidence" : `${r.level} of 3`}</b>
               </li>
             ))}
@@ -204,21 +206,21 @@ function Skill({
       </ol>
 
       {rating.claims.length > 0 && (
-        <div>
+        <div className="sub ruled">
           <h3 className="h3">Claims, each tied to the candidate’s words</h3>
-          <ul className="plain f fc g3">
+          <ul className="plain f fc g4">
             {rating.claims.map((claim) =>
               disputed.has(claim.key) ? (
                 <li key={claim.key} className="sm muted">
                   A claim was withheld: its quote does not match the transcript.
                 </li>
               ) : (
-                <li key={claim.key} className="f fc g1">
+                <li key={claim.key} className="f fc g2">
                   <span>{claim.text}</span>
                   {claim.evidence.map((evidence, n) => {
                     const id = `${claim.key}#${n}`;
                     return (
-                      <span className="sm" key={id}>
+                      <div className="qrow" key={id}>
                         <button
                           type="button"
                           className="quote"
@@ -231,12 +233,12 @@ function Skill({
                           }
                         >
                           “{evidence.quote}”<span className="sr"> — {rating.name}, {clock(evidence.startMs)}. Open the full answer</span>
-                        </button>{" "}
-                        <span className="muted">
+                        </button>
+                        <span className="when">
                           {clock(evidence.startMs)}
                           {evidence.flags.includes("superseded") && " · corrected later"}
                         </span>
-                      </span>
+                      </div>
                     );
                   })}
                 </li>
@@ -247,12 +249,12 @@ function Skill({
       )}
       {selected?.evidence && inspector}
 
-      <div>
+      <div className="sub ruled">
         <h3 className="h3">Gaps</h3>
         {rating.gaps.length === 0 ? (
           <p className="sm muted">No gaps recorded.</p>
         ) : (
-          <ul className="sm">
+          <ul className="bullets">
             {rating.gaps.map((gap) => (
               <li key={gap}>{gap}</li>
             ))}
@@ -260,9 +262,9 @@ function Skill({
         )}
       </div>
       {rating.followUp && (
-        <div>
+        <div className="follow">
           <h3 className="h3">Suggested follow-up</h3>
-          <p className="sm">{rating.followUp}</p>
+          <p>{rating.followUp}</p>
         </div>
       )}
 
