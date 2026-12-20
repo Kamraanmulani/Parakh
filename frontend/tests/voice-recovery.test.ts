@@ -98,6 +98,7 @@ function setup() {
     end: () => (server = { ...server, status: "completed" }),
     onFinish: (reply: typeof finishReply) => (finishReply = reply),
     onTicket: (reply: typeof ticketReply) => (ticketReply = reply),
+    played: (generation: number) => handlers.onPlayback({ type: "started", generation, played: 240 }),
     frame: () => handlers.onFrame(encodeFrame(0, 0, new Int16Array(512))),
     count: (entry: string) => log.filter((l) => l === entry).length,
     async start() {
@@ -130,6 +131,21 @@ describe("reconnect", () => {
     expect(t.state().transport).toBe("ready");
     expect(t.last().hello()).toMatchObject({ epoch: 1 });
     expect(t.last().sent.filter((s) => s instanceof ArrayBuffer)).toEqual([]);
+  });
+
+  it("reports recovery from the network returning to the resumed interview", async () => {
+    const t = setup();
+    await t.start();
+    const turnId = "0e8a9a9e-58a4-4b8b-9b0e-0d5a4a9d2a11";
+    t.interview.offline();
+    await wait(3000); // time without a network is not recovery time
+    t.interview.online();
+    await wait(400);
+    t.last().ready();
+    t.last().say("audio.begin", { turnId, generation: 1 });
+    t.played(1);
+    const sent = t.last().sent.filter((s) => typeof s === "string").map((s) => JSON.parse(s as string));
+    expect(sent.find((m) => m.type === "telemetry").body).toMatchObject({ turnId, generation: 1, resumeMs: 400 });
   });
 
   it("backs off up to five seconds, then asks the candidate", async () => {

@@ -48,6 +48,7 @@ interface Speech {
   generation: number;
   turnId: string;
   nextFrame: number;
+  firstByteAt: number | null; // received, which is not yet audible
   short: boolean; // a short payload arrived, which can only be the last
   done: boolean; // ended, interrupted or abandoned: later frames are stale
 }
@@ -64,8 +65,13 @@ export function createInterview(options: ControllerOptions) {
   let muted = false;
   let micLost = false;
   let promptId: string | null = null;
-  let questionAt: number | null = null;
-  let onsetAt = 0;
+  // Timings (S8), all on this page's monotonic clock. Null means not observed.
+  let voiceRunAt = 0; // first frame of the current run of sound
+  let lastVoicedAt: number | null = null;
+  let replyDue = false; // the server saved what ended at `lastVoicedAt`
+  let restoredAt: number | null = null; // first sign the network was back
+  let resumeMs: number | null = null; // waiting for a prompt to report it with
+  let wasReady = false;
   let streamId = 0;
   let nextFrame = 0;
   let stalled = 0;
@@ -101,6 +107,8 @@ export function createInterview(options: ControllerOptions) {
     media?.close();
     media = null;
     speech = null;
+    lastVoicedAt = resumeMs = null;
+    replyDue = false;
     detector.reset();
   }
 
@@ -152,6 +160,19 @@ export function createInterview(options: ControllerOptions) {
 
   const capture = () => (micLost ? "unavailable" : muted ? "muted" : "listening");
 
+  /** Sends only real, finite, bounded durations; anything unmeasured is left out. */
+  function sendTiming(
+    link: Connection,
+    turnId: string,
+    generation: number,
+    values: { audibleMs?: number | null; interruptMs?: number; bufferMs?: number | null; resumeMs?: number | null },
+  ) {
+    const measured = Object.fromEntries(
+      Object.entries(values).filter(([, ms]) => typeof ms === "number" && ms >= 0 && ms <= 86_400_000),
+    );
+    if (Object.keys(measured).length) link.send("telemetry", { turnId, generation, ...measured });
+  }
+
   // -- playback --------------------------------------------------------------
 
   /** Stop the current generation and report what was actually heard. */
@@ -169,8 +190,8 @@ export function createInterview(options: ControllerOptions) {
       return link.send("playback.end", { generation, playedSamples, state: "interrupted" });
     }
     link.send("interrupt", { generation, playedSamples, source: report });
-    const interruptMs = now() - (report === "speech" ? onsetAt : started);
-    link.send("telemetry", { turnId, generation, interruptMs: Math.max(0, interruptMs) });
+    // `flush` resolved: the queue is empty, so this is when the page fell silent.
+    sendTiming(link, turnId, generation, { interruptMs: now() - (report === "speech" ? voiceRunAt : started) });
   }
 
   function onPlayback({ type, generation, played }: PlaybackEvent) {
@@ -192,10 +213,18 @@ export function createInterview(options: ControllerOptions) {
     connection.send("playback.progress", { ...report, state: "playing" });
     if (type !== "started") return;
     dispatch({ type: "playout", playout: "playing" });
-    if (questionAt !== null) {
-      connection.send("telemetry", { turnId: current.turnId, generation, audibleMs: Math.max(0, now() - questionAt) });
-      questionAt = null;
+    const rendered = now(); // the first sample left the queue for the speaker
+    const reply = replyDue && lastVoicedAt !== null;
+    sendTiming(connection, current.turnId, generation, {
+      audibleMs: reply ? rendered - lastVoicedAt! : null, // includes the silence that ended the turn
+      bufferMs: current.firstByteAt === null ? null : rendered - current.firstByteAt,
+      resumeMs,
+    });
+    if (reply) {
+      lastVoicedAt = null;
+      replyDue = false;
     }
+    resumeMs = null;
   }
 
   function onAudio(data: ArrayBuffer) {
@@ -216,6 +245,7 @@ export function createInterview(options: ControllerOptions) {
       });
     }
     current.nextFrame++;
+    current.firstByteAt ??= now();
     current.short = frame.samples.length < OUTPUT_SAMPLES;
     media.push(frame.samples);
   }
@@ -228,8 +258,12 @@ export function createInterview(options: ControllerOptions) {
     const hint = (type: Extract<ClientType, "speech.start" | "speech.stop">) =>
       link.send(type, { streamId, sampleIndex: nextFrame * INPUT_SAMPLES });
     const signal = detector.push(level(new Int16Array(frame, PREFIX_BYTES)), playing());
+    if (detector.voicedRun === 1) voiceRunAt = now();
+    if (detector.hearingSpeech) {
+      lastVoicedAt = now();
+      replyDue = false; // still talking: a reply to the earlier part is not the wait
+    }
     if (signal === "onset") {
-      onsetAt = now();
       if (playing()) media?.duck(true);
       dispatch({ type: "speaking", speaking: true });
       hint("speech.start");
@@ -264,6 +298,9 @@ export function createInterview(options: ControllerOptions) {
         if (muted) connection?.send("mute", { muted });
         reconnects = 0;
         drainMs = 0;
+        resumeMs = wasReady && restoredAt !== null ? now() - restoredAt : null;
+        restoredAt = null;
+        wasReady = true;
         endsAt = event.body.deadlineAt
           ? now() + Math.max(0, Date.parse(event.body.deadlineAt) - Date.parse(event.body.serverNow))
           : null;
@@ -272,10 +309,12 @@ export function createInterview(options: ControllerOptions) {
       }
       case "question":
         promptId = event.body.turnId;
-        questionAt = now();
+        break;
+      case "answer.committed":
+        replyDue = lastVoicedAt !== null;
         break;
       case "audio.begin":
-        speech = { ...event.body, nextFrame: 0, short: false, done: false };
+        speech = { ...event.body, nextFrame: 0, firstByteAt: null, short: false, done: false };
         media?.begin(event.body.generation);
         dispatch({ type: "playout", playout: "buffering" });
         break;
@@ -361,6 +400,7 @@ export function createInterview(options: ControllerOptions) {
         const snapshot = await services.snapshot(attemptId);
         if (stale()) return;
         if (!snapshot.ok) return refused(snapshot);
+        if (again) restoredAt ??= now(); // a socket drop: the first proof the link is back
         const { allowedActions, status, lastSeq } = snapshot.data;
         if (!allowedActions.includes("start") && !allowedActions.includes("resume")) {
           if (status === "completed") return complete();
@@ -444,6 +484,7 @@ export function createInterview(options: ControllerOptions) {
     if (ending || completed || (!connection && !retry && !busy) || (!connection && epoch === 0)) return;
     teardown();
     waitingForNetwork = true;
+    restoredAt = null;
     dispatch({ type: "lost" });
     armDeadline();
   }
@@ -451,6 +492,7 @@ export function createInterview(options: ControllerOptions) {
   function online() {
     if (!waitingForNetwork) return;
     reconnects = 0;
+    restoredAt = now();
     void join(false, true);
   }
 

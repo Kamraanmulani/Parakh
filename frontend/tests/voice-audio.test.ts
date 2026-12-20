@@ -203,6 +203,10 @@ describe("controller", () => {
 
   it("plays frames in order, reports only what was rendered and ends once", async () => {
     const t = await setup();
+    t.say(12000, 4); // the candidate answers,
+    t.say(0, 10); // then falls quiet
+    t.advance(800); // endpoint silence
+    t.server("answer.committed");
     t.speak(1);
     t.audio(1, 0);
     t.audio(1, 1, 100);
@@ -218,7 +222,31 @@ describe("controller", () => {
       ["playback.progress", { generation: 1, playedSamples: 240, state: "playing" }],
       ["playback.end", { generation: 1, playedSamples: 580, state: "ended" }],
     ]);
-    expect(t.messages().find((m) => m.type === "telemetry")!.body).toMatchObject({ audibleMs: 250 });
+    expect(t.messages().find((m) => m.type === "telemetry")!.body).toMatchObject({ audibleMs: 1050, bufferMs: 250 });
+  });
+
+  it("times an interruption from its first voiced frame to silence", async () => {
+    const t = await setup();
+    t.speak(1);
+    t.audio(1, 0);
+    for (let i = 0; i < 4; i++) {
+      t.say(12000);
+      t.advance(32);
+    }
+    await tick();
+    const sent = t.messages().find((m) => m.type === "telemetry")!.body;
+    // Speech began at 0; the flush resolves after the fourth frame's 32 ms. Nothing unmeasured is sent.
+    expect(sent).toEqual({ turnId: TURN, generation: 1, interruptMs: 128 });
+  });
+
+  it("claims no audible wait without speech that the server saved", async () => {
+    const t = await setup();
+    t.say(12000, 4);
+    t.say(0, 10);
+    t.speak(1); // a replayed prompt, not a reply: nothing was committed
+    t.audio(1, 0);
+    t.handlers().onPlayback({ type: "started", generation: 1, played: 240 });
+    expect(t.messages().find((m) => m.type === "telemetry")!.body).toEqual({ turnId: TURN, generation: 1, bufferMs: 0 });
   });
 
   it("ducks at onset, interrupts after sustained speech and rejects the rest of that generation", async () => {

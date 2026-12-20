@@ -14,6 +14,16 @@ export class SpeechDetector {
   private quiet = 0;
   private speaking = false;
 
+  /** Frames in a row above the threshold, ending with the last one pushed. */
+  get voicedRun(): number {
+    return this.voiced;
+  }
+
+  /** The last frame pushed was voiced and belongs to speech, not a single click. */
+  get hearingSpeech(): boolean {
+    return this.speaking && this.voiced > 0;
+  }
+
   /** `playing` raises the bar, so what is left of the AI's voice after echo cancellation is ignored. */
   push(rms: number, playing: boolean): SpeechSignal {
     const threshold = Math.max(MIN_LEVEL, this.floor * 3) * (playing ? 2 : 1);
