@@ -1,0 +1,27 @@
+# Secrets and local data never enter the build context.
+**/.env
+**/.env.*
+.git
+.local
+.claude
+# Installed or generated here; the image makes its own.
+**/node_modules
+**/.venv
+**/.next*
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/test-results
+**/playwright-report
+contracts
+# Audio and probe output
+**/*.wav
+**/*.pcm
+**/*.raw
+**/*.mp3
+**/*.webm
+backend/probe_audio
+backend/probe_results
+# Not needed to build
+docs
+*.md

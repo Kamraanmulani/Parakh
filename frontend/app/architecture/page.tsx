@@ -16,7 +16,7 @@ const TIERS: [string, Node[]][] = [
       ["Reviewer browser", "Dashboard and report pages. No audio."],
     ],
   ],
-  ["Edge", [["HTTPS proxy", "TLS and WebSocket upgrade, on the application's own address."]]],
+  ["Edge", [["HTTPS proxy", "The host ends TLS. Caddy sends /api/v1, including the voice socket, to FastAPI and the rest to Next.js."]]],
   ["Web", [["Next.js (App Router)", "Serves the pages. Never holds speech or model keys."]]],
   [
     "API",
@@ -67,6 +67,32 @@ const PROJECTION: [string, string, string][] = [
   ["Audio to browsers", "24 kHz, AI speaking 35% of the time", "168 MB/s"],
   ["AI replies", "One per 30 seconds per session", "about 333 /s"],
   ["Interviews finishing", "20 minutes each, uniform arrivals", "about 8.3 /s"],
+  ["Speech-to-text streams", "One open per session", "10,000 at once"],
+  ["Speech synthesis streams", "AI speaking 35% of the time", "about 3,500 at once"],
+  ["Live model requests", "One decision per reply", "about 20,000 /min"],
+  ["Scoring model requests", "Grader and verifier per interview, no retries", "about 17 /s"],
+];
+
+const HOSTING: [string, string][] = [
+  ["One container", "Caddy, Next.js, FastAPI and the worker run in a single free Render web service in Singapore. A crash in any one restarts all four."],
+  ["Database", "A free MongoDB Atlas cluster in Singapore, reached over TLS with a password."],
+  ["Free plan limits", "One instance with 512 MB and a fraction of a CPU. It sleeps after 15 idle minutes and takes about a minute to wake. While it sleeps, scoring and deletion wait."],
+  ["Trade-off", "Separate services would isolate failures and keys and scale the parts apart. This layout costs nothing and suits a demonstration."],
+];
+
+const ADMISSION: [string, string][] = [
+  ["Live seats", "A shared record holds a fixed number of seats. One more start is refused and can be retried."],
+  ["Daily limit", "A fixed number of new interviews per UTC day. Reconnecting is not counted again."],
+  ["Request limits", "Sign-in, invitation links and voice tickets are limited per address or interview, in one process."],
+  ["Provider connections", "One bounded pool of outbound connections per process."],
+];
+
+const SCALE_PATH: string[] = [
+  "Measure how many sessions one gateway process holds safely, then run enough of them, with spare room for failures, behind a regional WebSocket load balancer.",
+  "Run the web server, voice gateways and evaluation workers as separate services, each scaled on its own measure.",
+  "Get written speech and model quotas, reserve capacity before accepting a start, and refuse the rest with a retry time so running interviews are protected.",
+  "Move rate limits and quota counters to a shared store, and split the single seat record before it becomes a write hotspot.",
+  "Size the database replica set and its connection pools from measured pool waits, replication lag and transaction retries before partitioning by interview.",
 ];
 
 export default function Page() {
@@ -82,7 +108,7 @@ export default function Page() {
         <p className="tagline">Every score, backed by their words.</p>
         <p className="muted">
           This is the intended design. <Badge tone="warn">Projected</Badge> means calculated from stated assumptions.{" "}
-          <span className="badge unm">Unmeasured</span> means there is no figure yet. No figure here is measured.
+          <span className="badge unm">Unmeasured</span> means there is no figure yet. No load figure here is measured.
         </p>
       </div>
 
@@ -153,9 +179,38 @@ export default function Page() {
         </ol>
       </section>
 
+      <section aria-labelledby="hosting" className="f fc g4">
+        <h2 id="hosting" className="h2">
+          5 · Where it runs and what was tested
+        </h2>
+        <div className="f fw g4">
+          {HOSTING.map(([name, text]) => (
+            <div className="card f fc g2" style={{ flex: "1 1 260px" }} key={name}>
+              <h3 className="h3">{name}</h3>
+              <p className="sm">{text}</p>
+            </div>
+          ))}
+        </div>
+        <h3 className="h3">Admission control</h3>
+        <ul className="plain tbl">
+          {ADMISSION.map(([name, text]) => (
+            <li className="tr" key={name}>
+              <span style={{ flex: "1 1 160px" }} className="b">
+                {name}
+              </span>
+              <span style={{ flex: "3 1 260px" }}>{text}</span>
+            </li>
+          ))}
+        </ul>
+        <Banner kind="warn" title="Tested capacity">
+          No load test has been run, so no number of simultaneous interviews is claimed. The hosted service is meant to
+          run one or two at a time. Speech and model quotas are not confirmed.
+        </Banner>
+      </section>
+
       <section aria-labelledby="scale" className="f fc g4">
         <h2 id="scale" className="h2">
-          5 · Projection to 10,000 sessions
+          6 · Projection to 10,000 sessions
         </h2>
         <Banner kind="warn" title="Projection, not measurement">
           10,000 simultaneous 20-minute sessions with uncompressed audio. Network overhead, retries, synchronized starts
@@ -174,6 +229,14 @@ export default function Page() {
             </li>
           ))}
         </ul>
+        <div className="card f fc g2">
+          <h3 className="h3">Route to 10,000 (not built)</h3>
+          <ol className="sm" style={{ margin: 0, paddingLeft: 20, listStyle: "decimal" }}>
+            {SCALE_PATH.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </div>
         <div className="card f fc g2">
           <h3 className="h3">Not measured yet</h3>
           <ul className="sm" style={{ margin: 0, paddingLeft: 20, listStyle: "disc" }}>

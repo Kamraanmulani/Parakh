@@ -46,3 +46,9 @@ def test_invalid_rejected(kw):
 def test_hosted_valid_and_live_valid():
     assert S(**HOSTED).app_env == "production"
     assert S(**LIVE).provider_mode == "live"
+
+
+def test_startup_errors_never_echo_secrets():
+    with pytest.raises(ValidationError) as caught:
+        S(**{**HOSTED, "llm_model": "", "openai_api_key": "sk-leak", "mongodb_uri": "mongodb+srv://u:leakpw@c.net/"})
+    assert "leak" not in str(caught.value) and "LLM_MODEL" in str(caught.value)

@@ -9,6 +9,7 @@ from argon2.exceptions import Argon2Error, InvalidHashError
 
 _HASHER = PasswordHasher()
 _DUMMY = _HASHER.hash("no-such-account")
+_ONE_AT_A_TIME = asyncio.Semaphore(1)  # each check holds 64 MiB; the host has 512 MB
 
 
 def _verify(stored: str | None, password: str) -> bool:
@@ -20,4 +21,5 @@ def _verify(stored: str | None, password: str) -> bool:
 
 
 async def verify(stored: str | None, password: str) -> bool:
-    return await asyncio.to_thread(_verify, stored, password)
+    async with _ONE_AT_A_TIME:
+        return await asyncio.to_thread(_verify, stored, password)

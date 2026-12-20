@@ -12,6 +12,8 @@ export default function config(phase: string): NextConfig {
     // Diagnostic routes use "*.dev.tsx", so production builds never see them.
     pageExtensions: local ? ["dev.tsx", "tsx", "ts"] : ["tsx", "ts"],
     poweredByHeader: false,
+    // The container image ships only the traced server (see Dockerfile).
+    output: process.env.NEXT_STANDALONE === "1" ? "standalone" : undefined,
     distDir: process.env.NEXT_DIST_DIR ?? ".next",
     turbopack: {
       root: path.resolve(".."), // fixture mode imports from ../contracts

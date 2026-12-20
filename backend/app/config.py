@@ -27,7 +27,8 @@ def validate_test_target(uri: str, database: str = TEST_DB) -> None:
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env", env_file_encoding="utf-8", extra="ignore", case_sensitive=False
+        env_file=".env", env_file_encoding="utf-8", extra="ignore", case_sensitive=False,
+        hide_input_in_errors=True,  # startup errors reach host logs; never echo keys or the URI
     )
 
     app_env: Literal["local", "test", "production"] = "local"

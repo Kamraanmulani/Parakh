@@ -1,0 +1,31 @@
+# Optional Render Blueprint (set "Blueprint Path" to infra/render.yaml). The dashboard steps in
+# the README reach the same result. `sync: false` values are typed into Render, never committed.
+services:
+  - type: web
+    name: parakh
+    runtime: docker
+    region: singapore
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health/live
+    autoDeployTrigger: "off"
+    envVars:
+      - { key: APP_ENV, value: production }
+      - { key: PROVIDER_MODE, value: live }
+      - { key: MONGODB_DB, value: gnani_interviewer }
+      - { key: MONGODB_TIMEOUT_MS, value: "5000" }
+      - { key: MAX_LIVE_SESSIONS, value: "1" }
+      - { key: DEMO_DAILY_BUDGET, value: "10" }
+      - { key: RETENTION_DAYS, value: "7" }
+      - { key: NOTICE_VERSION, value: v1 }
+      - { key: PUBLIC_ORIGIN, sync: false }
+      - { key: MONGODB_URI, sync: false }
+      - { key: OPENAI_API_KEY, sync: false }
+      - { key: GNANI_API_KEY, sync: false }
+      - { key: LLM_MODEL, sync: false }
+      - { key: STT_MODEL, sync: false }
+      - { key: TTS_MODEL, sync: false }
+      - { key: TTS_VOICE, sync: false }
+      - { key: SUPPORT_CONTACT, sync: false }

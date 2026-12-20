@@ -40,7 +40,9 @@ def _event(attempt_id: str, workspace_id: str, seq: int, event_id: str, kind: st
             "eventId": event_id, "type": kind, "at": datetime.now(UTC), **extra}
 
 
-async def _take_seat(db, attempt_id: str, epoch: int, limit: int, until: datetime, *, txn) -> None:
+async def _take_seat(db, attempt_id: str, epoch: int, limit: int, until: datetime, *,
+                     daily_budget: int | None, txn) -> None:
+    """Hold a live seat. `daily_budget` is set only for an interview's first start, which is what costs."""
     capacity = await db["capacity"].find_one({"_id": "demo"}, session=txn)
     if capacity is None:
         raise ApiError(503, "UNAVAILABLE", "Temporarily unavailable.", retryable=True)
@@ -49,7 +51,14 @@ async def _take_seat(db, attempt_id: str, epoch: int, limit: int, until: datetim
     if len(seats) >= limit:
         raise ApiError(429, "CAPACITY_FULL", "All interview slots are busy. Try again shortly.", retryable=True)
     seats.append({"attemptId": attempt_id, "epoch": epoch, "expiresAt": until})
-    await db["capacity"].update_one({"_id": "demo"}, {"$set": {"seats": seats}}, session=txn)
+    changes = {"seats": seats}
+    if daily_budget is not None:
+        today = now.date().isoformat()  # UTC
+        started = capacity["spentUnits"] if capacity.get("day") == today else 0
+        if started >= daily_budget:
+            raise ApiError(429, "CAPACITY_FULL", "Today's interview limit is reached. Try again tomorrow.")
+        changes |= {"day": today, "spentUnits": started + 1}
+    await db["capacity"].update_one({"_id": "demo"}, {"$set": changes}, session=txn)
 
 
 async def admit(client, db, settings, session: dict, *, attempt_id: str, ticket: str, client_id: str,
@@ -71,7 +80,8 @@ async def admit(client, db, settings, session: dict, *, attempt_id: str, ticket:
         if lease and lease["until"] > now and lease["clientId"] != client_id and not spent.get("takeover"):
             raise ApiError(409, "TAKEOVER_REQUIRED", "The interview is open in another tab.")
         new_epoch, until = attempt["epoch"] + 1, now + timedelta(seconds=lease_s)
-        await _take_seat(db, attempt_id, new_epoch, settings.max_live_sessions, until, txn=txn)
+        await _take_seat(db, attempt_id, new_epoch, settings.max_live_sessions, until,
+                         daily_budget=None if deadline else settings.demo_daily_budget, txn=txn)
         changes = {"status": "live", "epoch": new_epoch, "lease": {"clientId": client_id, "until": until}}
         if not deadline:  # first start only: the clock never resets
             role = await db["roles"].find_one({"_id": attempt["roleId"]}, {"budgetS": 1}, session=txn)

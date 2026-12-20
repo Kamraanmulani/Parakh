@@ -553,3 +553,22 @@ def test_tts_failure_cancels_and_offers_replay(client, app, db, recruiter):
             seen.append(socket.next())
         kinds = [e["type"] for e in seen if isinstance(e, dict)]
         assert kinds == ["question", "audio.begin", "audio.cancel", "recover"]
+
+
+def test_the_daily_limit_counts_first_starts_only(client, app, db, recruiter):
+    app.state.settings = app.state.settings.model_copy(update={"demo_daily_budget": 1})
+    one, two = consented(client, recruiter), consented(client, recruiter)
+    with Socket(one) as first:
+        first.ready(db)
+    until(lambda: not db.capacity.find_one({"_id": "demo"})["seats"])
+    with Socket(one) as resumed:  # a reconnect is not a new interview
+        resumed.ready(db)
+    with Socket(two) as second:
+        second.hello(second.issue(db))
+        second.refused("CAPACITY_FULL", 1013)
+    assert "deadlineAt" not in attempt_of(db, two)
+    assert db.capacity.find_one({"_id": "demo"})["spentUnits"] == 1
+    db.capacity.update_one({"_id": "demo"}, {"$set": {"day": "2000-01-01"}})  # the next day
+    until(lambda: not db.capacity.find_one({"_id": "demo"})["seats"])
+    with Socket(two, tab=second.tab) as again:
+        again.ready(db)

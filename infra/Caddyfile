@@ -1,0 +1,29 @@
+# Same-origin router inside the container. The host (Render) terminates TLS in front of it.
+# No access log: request paths name interviews, and nothing here needs them.
+{
+	admin off
+	auto_https off
+	persist_config off
+	grace_period 5s
+}
+
+:{$PORT:10000} {
+	# Behind Render, Cloudflare overwrites CF-Connecting-IP with the real visitor. Without it
+	# (a local run) the direct peer is the client. Rate limits are keyed on this address.
+	map {header.CF-Connecting-IP} {visitor} {
+		"" {remote_host}
+		default {header.CF-Connecting-IP}
+	}
+
+	# HTTP and the voice WebSocket. No read or write timeout, so the 10 s heartbeat keeps sockets open.
+	handle /api/v1/* {
+		reverse_proxy 127.0.0.1:8000 {
+			header_up X-Forwarded-For {visitor}
+		}
+	}
+
+	# Pages, worklets and static assets.
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}
