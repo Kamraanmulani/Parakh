@@ -1,11 +1,22 @@
 @import "@fontsource/ibm-plex-sans/400.css";
 @import "@fontsource/ibm-plex-sans/500.css";
 @import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 /* Unlayered on purpose: the design's component classes win over utilities. */
 @import "./design.css";
+
+/* Keeps anchors and focused fields clear of the sticky header. */
+html {
+  scroll-padding-top: 80px;
+}
+@media (max-width: 700px) {
+  html {
+    scroll-padding-top: 130px;
+  }
+}
 
 body.app {
   margin: 0;

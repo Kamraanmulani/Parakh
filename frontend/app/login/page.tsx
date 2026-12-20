@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NavLink, Shell } from "@/components/shell";
+import { MainTabs, Shell } from "@/components/shell";
 import LoginForm from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Sign in" };
 export default async function Page({ searchParams }: { searchParams: Promise<{ expired?: string }> }) {
   const expired = (await searchParams).expired === "1";
   return (
-    <Shell width="narrow" nav={<NavLink href="/architecture">How it works: Architecture</NavLink>}>
+    <Shell width="narrow" tabs={<MainTabs />}>
       <div>
         <h1 className="h1">Sign in</h1>
         <p className="tagline">Every score, backed by their words.</p>

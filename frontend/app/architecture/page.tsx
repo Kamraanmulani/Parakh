@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { NavLink, Shell } from "@/components/shell";
+import { MainTabs, Shell } from "@/components/shell";
+import { SessionSignOut } from "@/components/sign-out";
 import { Badge } from "@/components/ui/badge";
 import { Banner } from "@/components/ui/banner";
 
@@ -72,14 +73,8 @@ export default function Page() {
   return (
     <Shell
       width="full"
-      nav={
-        <>
-          <NavLink href="/login">Sign in</NavLink>
-          <span aria-current="page" className="b">
-            Architecture
-          </span>
-        </>
-      }
+      tabs={<MainTabs architecture="page" />}
+      actions={<SessionSignOut />}
     >
       <div style={{ maxWidth: 760 }}>
         <div className="eyebrow">Public page · /architecture</div>

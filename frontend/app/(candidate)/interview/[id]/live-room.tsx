@@ -146,7 +146,7 @@ export default function LiveRoom({ snapshot, onWithdrawn }: { snapshot: Snapshot
 
   return (
     <>
-      <div className="rm-top" style={{ paddingInline: 0 }}>
+      <div className="rm-top">
         <span className="rm-id">
           <Icon name="bot" size="sm" />
           <b>AI interviewer</b> Automated, not a person

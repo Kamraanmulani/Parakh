@@ -38,6 +38,22 @@ test("the root leads to sign-in and architecture is public", async ({ page }) =>
   await page.getByRole("link", { name: "Architecture" }).click();
   await expect(page.getByRole("heading", { name: "Architecture" })).toBeVisible();
   await expect(page).toHaveTitle("Architecture · Parakh");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.locator("[aria-current]")).toHaveText("Architecture");
+});
+
+test("the header carries the logo and every icon link loads", async ({ page }) => {
+  await page.goto("/login");
+  const brand = page.locator("header .brand");
+  await expect(brand).toHaveText("Parakh");
+  await expect(brand.locator("svg")).toBeVisible();
+  const icons = await page
+    .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+  for (const name of ["favicon.ico", "icon.svg", "apple-icon.png"]) {
+    expect(icons.filter((href) => href.includes(name)), name).toHaveLength(1);
+  }
+  for (const href of icons) expect((await page.request.get(href)).status(), href).toBe(200);
 });
 
 test("the skip link is the first stop and moves to the content", async ({ page }) => {
@@ -75,11 +91,25 @@ test("sign in, read seeded data, reload and sign out", async ({ page, context })
   // Unbuilt operations are 503 under APP_ENV=local and unmounted (404) elsewhere.
   await page.goto(`/reports/${ID}`);
   await expect(page.getByRole("alert").filter({ hasText: "Not available" })).toBeVisible();
+  const dashboard = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Dashboard" });
+  await expect(dashboard).toHaveAttribute("aria-current", "true"); // a page inside the dashboard section
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/login");
   await page.goto("/dashboard");
   await expect(page).toHaveURL("/login");
+});
+
+test("a signed-in recruiter keeps the same header on the architecture page", async ({ page }) => {
+  await signIn(page);
+  await expect(page).toHaveURL("/dashboard");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await nav.getByRole("link", { name: "Architecture" }).click();
+  await expect(page).toHaveURL("/architecture");
+  await expect(nav.getByRole("link")).toHaveText(["Dashboard", "Architecture"]);
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await nav.getByRole("link", { name: "Dashboard" }).click();
+  await expect(page).toHaveURL("/dashboard");
 });
 
 test("a malformed or unreachable service shows a retry, never made-up data", async ({ page }) => {
@@ -106,6 +136,7 @@ test("join does nothing on load and candidate pages offer no recruiter navigatio
   await expect(page.getByRole("button", { name: "Join interview" })).toBeVisible();
   await expect(page).toHaveURL("/join"); // the secret leaves the address at once
   expect(calls).toEqual([]);
+  await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Dashboard" })).toHaveCount(0);
   await page.goto(`/interview/${ID}`);
   await expect(page.getByText("Open your invitation link")).toBeVisible();

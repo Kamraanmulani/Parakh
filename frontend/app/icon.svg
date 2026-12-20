@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <style>
+    path { fill: none; stroke: #1E3E9B; stroke-width: 8; stroke-linecap: round }
+    circle { fill: #8B4700 }
+    @media (prefers-color-scheme: dark) {
+      path { stroke: #B9C8F0 }
+      circle { fill: #EBC38A }
+    }
+  </style>
+  <path d="M6 12H58" />
+  <path d="M46 13V57" style="stroke-width: 9" />
+  <path d="M16 13V32Q16 44 28 44H46" />
+  <circle cx="31" cy="28" r="5" />
+</svg>

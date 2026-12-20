@@ -2,15 +2,14 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { NavLink, Shell } from "@/components/shell";
+import { MainTabs, Shell } from "@/components/shell";
+import { SignOutButton } from "@/components/sign-out";
 import { ErrorPanel, Loading, ResourceView } from "@/components/states";
-import { Button } from "@/components/ui/button";
 import { useResource } from "@/hooks/useResource";
 import type { Failure } from "@/lib/api";
 import { sessions } from "@/lib/session";
 
 export default function RecruiterShell({ children }: { children: ReactNode }) {
-  const router = useRouter();
   const pathname = usePathname();
   const [error, setError] = useState<Failure | null>(null);
 
@@ -21,25 +20,10 @@ export default function RecruiterShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("pageshow", restored);
   }, []);
 
-  async function signOut() {
-    const result = await sessions.logout("recruiter");
-    if (result.ok || result.status === 401) router.replace("/login");
-    else setError(result);
-  }
-
   return (
     <Shell
-      nav={
-        <>
-          <NavLink href="/dashboard" current={pathname === "/dashboard"}>
-            Dashboard
-          </NavLink>
-          <NavLink href="/architecture">Architecture</NavLink>
-          <Button size="sm" onClick={signOut}>
-            Sign out
-          </Button>
-        </>
-      }
+      tabs={<MainTabs dashboard={pathname === "/dashboard" ? "page" : "true"} />}
+      actions={<SignOutButton onFailure={setError} />}
     >
       {error && <ErrorPanel failure={error} />}
       <Gate key={pathname}>{children}</Gate>
