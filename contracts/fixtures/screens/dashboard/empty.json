@@ -1,0 +1,25 @@
+{
+  "events": [],
+  "responses": [
+    {
+      "body": {
+        "items": [],
+        "nextCursor": null
+      },
+      "operationId": "listRoles",
+      "status": 200
+    },
+    {
+      "body": {
+        "items": [],
+        "nextCursor": null
+      },
+      "operationId": "listAttempts",
+      "status": 200
+    }
+  ],
+  "screen": "dashboard",
+  "state": "empty",
+  "synthetic": true,
+  "ui": {}
+}

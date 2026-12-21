@@ -1,0 +1,7 @@
+{
+  "attemptId": null,
+  "audience": "bootstrap",
+  "authenticated": false,
+  "csrfToken": "fixture-csrf",
+  "expiresAt": "2026-12-19T12:59:00Z"
+}

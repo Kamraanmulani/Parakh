@@ -1,0 +1,12 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "nonce": "fixture-nonce"
+  },
+  "epoch": 1,
+  "id": "878d05ab-2cbe-54bc-a789-16f77c790fdc",
+  "seq": 12,
+  "type": "pong",
+  "v": 1
+}

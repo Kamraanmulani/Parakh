@@ -1,0 +1,138 @@
+{
+  "events": [],
+  "responses": [
+    {
+      "body": {
+        "items": [
+          {
+            "budgetS": 1200,
+            "createdAt": "2026-12-19T12:00:00Z",
+            "roleId": "6082a63b-034f-5db7-ba85-386e87fec9f3",
+            "title": "Full-stack engineer"
+          },
+          {
+            "budgetS": 120,
+            "createdAt": "2026-12-19T12:00:00Z",
+            "roleId": "364c1550-3f82-5170-aac0-40b314ac6d37",
+            "title": "Cache correctness (2 min demo)"
+          }
+        ],
+        "nextCursor": null
+      },
+      "operationId": "listRoles",
+      "status": 200
+    },
+    {
+      "body": {
+        "items": [
+          {
+            "attemptId": "42bfd204-a110-5006-baaa-ec55d58295da",
+            "candidateAlias": "Candidate A",
+            "decision": "rescreen",
+            "endedAt": "2026-12-19T12:18:00Z",
+            "reportStatus": "ready",
+            "roleId": "6082a63b-034f-5db7-ba85-386e87fec9f3",
+            "startedAt": "2026-12-19T12:02:00Z",
+            "status": "completed",
+            "title": "Full-stack engineer"
+          },
+          {
+            "attemptId": "7d52d858-6cb6-5354-b3c4-a290b2fe541f",
+            "candidateAlias": "Candidate B",
+            "decision": null,
+            "endedAt": "2026-12-19T12:18:00Z",
+            "reportStatus": "needs_review",
+            "roleId": "6082a63b-034f-5db7-ba85-386e87fec9f3",
+            "startedAt": "2026-12-19T12:02:00Z",
+            "status": "completed",
+            "title": "Full-stack engineer"
+          },
+          {
+            "attemptId": "4f479ec9-768e-5661-9fef-71362cc29ab4",
+            "candidateAlias": "Candidate C",
+            "decision": null,
+            "endedAt": "2026-12-19T12:18:00Z",
+            "reportStatus": "pending",
+            "roleId": "6082a63b-034f-5db7-ba85-386e87fec9f3",
+            "startedAt": "2026-12-19T12:02:00Z",
+            "status": "completed",
+            "title": "Full-stack engineer"
+          },
+          {
+            "attemptId": "caf5a397-e339-5b99-8bdd-5648c7ed65c3",
+            "candidateAlias": "Candidate D",
+            "decision": null,
+            "endedAt": "2026-12-19T12:18:00Z",
+            "reportStatus": "failed",
+            "roleId": "6082a63b-034f-5db7-ba85-386e87fec9f3",
+            "startedAt": "2026-12-19T12:02:00Z",
+            "status": "completed",
+            "title": "Full-stack engineer"
+          },
+          {
+            "attemptId": "4c6db410-333e-5ae1-a0e2-5b1cb810bae6",
+            "candidateAlias": "Candidate E",
+            "decision": null,
+            "endedAt": null,
+            "reportStatus": null,
+            "roleId": "6082a63b-034f-5db7-ba85-386e87fec9f3",
+            "startedAt": "2026-12-19T12:02:00Z",
+            "status": "live",
+            "title": "Full-stack engineer"
+          },
+          {
+            "attemptId": "dfac8938-ddb8-559c-8cc9-d825d6eb26e6",
+            "candidateAlias": "Candidate F",
+            "decision": null,
+            "endedAt": null,
+            "reportStatus": null,
+            "roleId": "6082a63b-034f-5db7-ba85-386e87fec9f3",
+            "startedAt": null,
+            "status": "awaiting_consent",
+            "title": "Full-stack engineer"
+          },
+          {
+            "attemptId": "39d81262-f314-5824-b252-f97fbcbf047e",
+            "candidateAlias": "Candidate G",
+            "decision": null,
+            "endedAt": null,
+            "reportStatus": null,
+            "roleId": "6082a63b-034f-5db7-ba85-386e87fec9f3",
+            "startedAt": null,
+            "status": "setup",
+            "title": "Full-stack engineer"
+          },
+          {
+            "attemptId": "d46829e0-8e1e-5d48-be20-b4c0804f44ad",
+            "candidateAlias": "Candidate H",
+            "decision": null,
+            "endedAt": "2026-12-19T12:18:00Z",
+            "reportStatus": null,
+            "roleId": "6082a63b-034f-5db7-ba85-386e87fec9f3",
+            "startedAt": null,
+            "status": "declined",
+            "title": "Full-stack engineer"
+          },
+          {
+            "attemptId": "9be8638d-aa80-5891-8a31-76d6a4ed9104",
+            "candidateAlias": "Candidate I",
+            "decision": null,
+            "endedAt": "2026-12-19T12:18:00Z",
+            "reportStatus": null,
+            "roleId": "6082a63b-034f-5db7-ba85-386e87fec9f3",
+            "startedAt": "2026-12-19T12:02:00Z",
+            "status": "withdrawn",
+            "title": "Full-stack engineer"
+          }
+        ],
+        "nextCursor": null
+      },
+      "operationId": "listAttempts",
+      "status": 200
+    }
+  ],
+  "screen": "dashboard",
+  "state": "seeded",
+  "synthetic": true,
+  "ui": {}
+}

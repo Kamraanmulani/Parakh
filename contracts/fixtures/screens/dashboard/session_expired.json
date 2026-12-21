@@ -1,0 +1,20 @@
+{
+  "events": [],
+  "responses": [
+    {
+      "body": {
+        "code": "SESSION_EXPIRED",
+        "fields": [],
+        "message": "Sign in again.",
+        "requestId": "fixture-request",
+        "retryable": false
+      },
+      "operationId": "listRoles",
+      "status": 401
+    }
+  ],
+  "screen": "dashboard",
+  "state": "session_expired",
+  "synthetic": true,
+  "ui": {}
+}

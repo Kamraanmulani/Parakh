@@ -1,0 +1,1056 @@
+{
+  "entries": [
+    {
+      "direction": "response",
+      "model": "getSession",
+      "operationId": "getSession",
+      "path": "http/getSession.response.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "request",
+      "model": "Login",
+      "operationId": "login",
+      "path": "http/login.request.json",
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "login",
+      "operationId": "login",
+      "path": "http/login.response.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "request",
+      "model": "Logout",
+      "operationId": "logout",
+      "path": "http/logout.request.json",
+      "valid": true
+    },
+    {
+      "body": null,
+      "operationId": "logout",
+      "status": 204,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "listRoles",
+      "operationId": "listRoles",
+      "path": "http/listRoles.response.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "getRole",
+      "operationId": "getRole",
+      "path": "http/getRole.response.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "request",
+      "model": "RoleInput",
+      "operationId": "publishRole",
+      "path": "http/publishRole.request.json",
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "publishRole",
+      "operationId": "publishRole",
+      "path": "http/publishRole.response.json",
+      "status": 201,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "listInvitations",
+      "operationId": "listInvitations",
+      "path": "http/listInvitations.response.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "request",
+      "model": "InvitationInput",
+      "operationId": "createInvitation",
+      "path": "http/createInvitation.request.json",
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "createInvitation",
+      "operationId": "createInvitation",
+      "path": "http/createInvitation.response.json",
+      "status": 201,
+      "valid": true
+    },
+    {
+      "direction": "request",
+      "model": "Empty",
+      "operationId": "revokeInvitation",
+      "path": "http/revokeInvitation.request.json",
+      "valid": true
+    },
+    {
+      "body": null,
+      "operationId": "revokeInvitation",
+      "status": 204,
+      "valid": true
+    },
+    {
+      "direction": "request",
+      "model": "Exchange",
+      "operationId": "exchangeInvitation",
+      "path": "http/exchangeInvitation.request.json",
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "exchangeInvitation",
+      "operationId": "exchangeInvitation",
+      "path": "http/exchangeInvitation.response.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "getCandidateSnapshot",
+      "operationId": "getCandidateSnapshot",
+      "path": "http/getCandidateSnapshot.response.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "request",
+      "model": "ConsentInput",
+      "operationId": "recordConsent",
+      "path": "http/recordConsent.request.json",
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "recordConsent",
+      "operationId": "recordConsent",
+      "path": "http/recordConsent.response.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "request",
+      "model": "TicketInput",
+      "operationId": "issueVoiceTicket",
+      "path": "http/issueVoiceTicket.request.json",
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "issueVoiceTicket",
+      "operationId": "issueVoiceTicket",
+      "path": "http/issueVoiceTicket.response.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "request",
+      "model": "Finish",
+      "operationId": "finishAttempt",
+      "path": "http/finishAttempt.request.json",
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "finishAttempt",
+      "operationId": "finishAttempt",
+      "path": "http/finishAttempt.response.json",
+      "status": 202,
+      "valid": true
+    },
+    {
+      "direction": "request",
+      "model": "Empty",
+      "operationId": "withdrawAttempt",
+      "path": "http/withdrawAttempt.request.json",
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "withdrawAttempt",
+      "operationId": "withdrawAttempt",
+      "path": "http/withdrawAttempt.response.json",
+      "status": 202,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "listAttempts",
+      "operationId": "listAttempts",
+      "path": "http/listAttempts.response.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "getReport",
+      "operationId": "getReport",
+      "path": "http/getReport.response.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "listTurns",
+      "operationId": "listTurns",
+      "path": "http/listTurns.response.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "request",
+      "model": "DecisionInput",
+      "operationId": "recordDecision",
+      "path": "http/recordDecision.request.json",
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "recordDecision",
+      "operationId": "recordDecision",
+      "path": "http/recordDecision.response.json",
+      "status": 201,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "getAnalytics",
+      "operationId": "getAnalytics",
+      "path": "http/getAnalytics.response.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "getTimings",
+      "operationId": "getTimings",
+      "path": "http/getTimings.response.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "getSession",
+      "operationId": "getSession",
+      "path": "http/getSession.recruiter.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "getSession",
+      "operationId": "getSession",
+      "path": "http/getSession.candidate.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "getSession",
+      "operationId": "getSession",
+      "path": "http/getSession.expired.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "createInvitation",
+      "operationId": "createInvitation",
+      "path": "http/createInvitation.replay.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "listRoles",
+      "operationId": "listRoles",
+      "path": "http/listRoles.empty.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "listRoles",
+      "operationId": "listRoles",
+      "path": "http/listRoles.copy.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "listInvitations",
+      "operationId": "listInvitations",
+      "path": "http/listInvitations.empty.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "listAttempts",
+      "operationId": "listAttempts",
+      "path": "http/listAttempts.empty.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "listTurns",
+      "operationId": "listTurns",
+      "path": "http/listTurns.empty.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "getAnalytics",
+      "operationId": "getAnalytics",
+      "path": "http/getAnalytics.empty.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "direction": "response",
+      "model": "getTimings",
+      "operationId": "getTimings",
+      "path": "http/getTimings.empty.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "model": "Health",
+      "path": "http/health-true.json",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "model": "Health",
+      "path": "http/health-false.json",
+      "status": 503,
+      "valid": true
+    },
+    {
+      "model": "Error",
+      "path": "http/error-401.json",
+      "status": 401,
+      "valid": true
+    },
+    {
+      "model": "Error",
+      "path": "http/error-403.json",
+      "status": 403,
+      "valid": true
+    },
+    {
+      "model": "Error",
+      "path": "http/error-403-consent.json",
+      "status": 403,
+      "valid": true
+    },
+    {
+      "model": "Error",
+      "path": "http/error-404.json",
+      "status": 404,
+      "valid": true
+    },
+    {
+      "model": "Error",
+      "path": "http/error-409.json",
+      "status": 409,
+      "valid": true
+    },
+    {
+      "model": "Error",
+      "path": "http/error-409-takeover.json",
+      "status": 409,
+      "valid": true
+    },
+    {
+      "model": "Error",
+      "path": "http/error-409-notice.json",
+      "status": 409,
+      "valid": true
+    },
+    {
+      "model": "Error",
+      "path": "http/error-409-revision.json",
+      "status": 409,
+      "valid": true
+    },
+    {
+      "model": "Error",
+      "path": "http/error-409-idempotency.json",
+      "status": 409,
+      "valid": true
+    },
+    {
+      "model": "Error",
+      "path": "http/error-410.json",
+      "status": 410,
+      "valid": true
+    },
+    {
+      "model": "Error",
+      "path": "http/error-422.json",
+      "status": 422,
+      "valid": true
+    },
+    {
+      "model": "Error",
+      "path": "http/error-429.json",
+      "status": 429,
+      "valid": true
+    },
+    {
+      "model": "Error",
+      "path": "http/error-500.json",
+      "status": 500,
+      "valid": true
+    },
+    {
+      "model": "Error",
+      "path": "http/error-503.json",
+      "status": 503,
+      "valid": true
+    },
+    {
+      "direction": "client",
+      "model": "ClientHello",
+      "path": "voice/client-hello.json",
+      "valid": true
+    },
+    {
+      "direction": "client",
+      "model": "ClientSpeechStart",
+      "path": "voice/client-speech.start.json",
+      "valid": true
+    },
+    {
+      "direction": "client",
+      "model": "ClientSpeechStop",
+      "path": "voice/client-speech.stop.json",
+      "valid": true
+    },
+    {
+      "direction": "client",
+      "model": "ClientMute",
+      "path": "voice/client-mute.json",
+      "valid": true
+    },
+    {
+      "direction": "client",
+      "model": "ClientRepeat",
+      "path": "voice/client-repeat.json",
+      "valid": true
+    },
+    {
+      "direction": "client",
+      "model": "ClientClarify",
+      "path": "voice/client-clarify.json",
+      "valid": true
+    },
+    {
+      "direction": "client",
+      "model": "ClientSkip",
+      "path": "voice/client-skip.json",
+      "valid": true
+    },
+    {
+      "direction": "client",
+      "model": "ClientInterrupt",
+      "path": "voice/client-interrupt.json",
+      "valid": true
+    },
+    {
+      "direction": "client",
+      "model": "ClientPlaybackProgress",
+      "path": "voice/client-playback.progress.json",
+      "valid": true
+    },
+    {
+      "direction": "client",
+      "model": "ClientPlaybackEnd",
+      "path": "voice/client-playback.end.json",
+      "valid": true
+    },
+    {
+      "direction": "client",
+      "model": "ClientTelemetry",
+      "path": "voice/client-telemetry.json",
+      "valid": true
+    },
+    {
+      "direction": "client",
+      "model": "ClientPong",
+      "path": "voice/client-pong.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerReady",
+      "path": "voice/server-ready.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerQuestion",
+      "path": "voice/server-question.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerAudioBegin",
+      "path": "voice/server-audio.begin.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerAudioEnd",
+      "path": "voice/server-audio.end.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerAudioCancel",
+      "path": "voice/server-audio.cancel.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerCaptionPartial",
+      "path": "voice/server-caption.partial.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerCaptionFinal",
+      "path": "voice/server-caption.final.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerAnswerCommitted",
+      "path": "voice/server-answer.committed.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerTimeWarning",
+      "path": "voice/server-time.warning.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerRecover",
+      "path": "voice/server-recover.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerPing",
+      "path": "voice/server-ping.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerDraining",
+      "path": "voice/server-draining.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerError",
+      "path": "voice/server-error.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerCompleted",
+      "path": "voice/server-completed.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerAnswerCommitted",
+      "path": "voice/server-answer.committed.truncated.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerRecover",
+      "path": "voice/server-recover.replay.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerRecover",
+      "path": "voice/server-recover.device.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerRecover",
+      "path": "voice/server-recover.reconnect.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerRecover",
+      "path": "voice/server-recover.confirm_end.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerRecover",
+      "path": "voice/server-recover.rescreen.json",
+      "valid": true
+    },
+    {
+      "direction": "server",
+      "model": "ServerTimeWarning",
+      "path": "voice/server-time.warning.topic.json",
+      "valid": true
+    },
+    {
+      "model": "PendingReport",
+      "path": "reports/PendingReport.json",
+      "valid": true
+    },
+    {
+      "model": "FailedReport",
+      "path": "reports/FailedReport.json",
+      "valid": true
+    },
+    {
+      "model": "ReviewReport",
+      "path": "reports/ReviewReport.json",
+      "valid": true
+    },
+    {
+      "model": "ReadyReport",
+      "path": "reports/ReadyReport.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/dashboard/loading.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/dashboard/empty.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/dashboard/seeded.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/dashboard/validation_error.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/dashboard/saving.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/dashboard/published.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/dashboard/new_copy.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/dashboard/invitations.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/dashboard/invitation_created.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/dashboard/invitation_replay.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/dashboard/copy_failed.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/dashboard/session_expired.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/join/fresh_link.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/join/unavailable.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/join/awaiting_consent.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/join/stale_notice.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/join/declined.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/join/setup.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/join/blocked_device.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/join/device_test.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/join/ready.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/join/resume.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/join/takeover.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/room/opening.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/room/ai_speaking.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/room/candidate_speaking.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/room/listening.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/room/thinking.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/room/interrupted.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/room/muted.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/room/silence.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/room/time_warning.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/room/offline.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/room/reconnecting.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/room/exit_confirmation.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/room/device_lost.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/room/completed.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/receipt/completed.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/receipt/declined.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/receipt/withdrawn.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/review/pending.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/review/failed.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/review/insufficient_evidence.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/review/scored.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/review/focused_citation.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/review/corrected_answer.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/review/decision_history.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/review/decision_conflict.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/metrics/loading.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/metrics/slow_turn.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/metrics/timeout_and_missing.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/metrics/empty.json",
+      "valid": true
+    },
+    {
+      "model": "ScreenFixture",
+      "path": "screens/metrics/unavailable.json",
+      "valid": true
+    },
+    {
+      "direction": "input",
+      "final": false,
+      "identity": 1,
+      "number": 0,
+      "path": "binary/input.pcm",
+      "valid": true
+    },
+    {
+      "direction": "output",
+      "final": false,
+      "identity": 1,
+      "number": 0,
+      "path": "binary/output.pcm",
+      "valid": true
+    },
+    {
+      "direction": "output",
+      "final": true,
+      "identity": 1,
+      "number": 0,
+      "path": "binary/output-final.pcm",
+      "valid": true
+    },
+    {
+      "direction": "output",
+      "final": false,
+      "identity": 1,
+      "number": 0,
+      "path": "binary/stale-generation.pcm",
+      "valid": false
+    },
+    {
+      "direction": "output",
+      "final": false,
+      "identity": 1,
+      "number": 0,
+      "path": "binary/malformed.pcm",
+      "valid": false
+    },
+    {
+      "direction": "input",
+      "final": false,
+      "identity": 1,
+      "number": 0,
+      "path": "binary/short-input.pcm",
+      "valid": false
+    },
+    {
+      "model": "RoleInput",
+      "path": "invalid/role-weights.json",
+      "valid": false
+    },
+    {
+      "model": "RoleInput",
+      "path": "invalid/role-three-anchors.json",
+      "valid": false
+    },
+    {
+      "model": "RoleInput",
+      "path": "invalid/role-string-weight.json",
+      "valid": false
+    },
+    {
+      "model": "ConsentInput",
+      "path": "invalid/consent-retain-audio.json",
+      "valid": false
+    },
+    {
+      "model": "TicketInput",
+      "path": "invalid/ticket-device-not-ready.json",
+      "valid": false
+    },
+    {
+      "model": "TicketInput",
+      "path": "invalid/ticket-numeric-boolean.json",
+      "valid": false
+    },
+    {
+      "model": "DecisionInput",
+      "path": "invalid/decision-blank-reason.json",
+      "valid": false
+    },
+    {
+      "model": "CandidateSnapshot",
+      "path": "invalid/snapshot-leaks-rubric.json",
+      "valid": false
+    },
+    {
+      "model": "ReadyReport",
+      "path": "invalid/report-supported-without-evidence.json",
+      "valid": false
+    },
+    {
+      "model": "ReviewReport",
+      "path": "invalid/report-score-on-review.json",
+      "valid": false
+    },
+    {
+      "model": "ReadyReport",
+      "path": "invalid/report-evidence-range.json",
+      "valid": false
+    },
+    {
+      "model": "client",
+      "path": "invalid/voice-bad-version.json",
+      "valid": false
+    },
+    {
+      "model": "client",
+      "path": "invalid/voice-unknown-type.json",
+      "valid": false
+    },
+    {
+      "model": "client",
+      "path": "invalid/voice-unknown-field.json",
+      "valid": false
+    },
+    {
+      "model": "client",
+      "path": "invalid/voice-string-boolean.json",
+      "valid": false
+    },
+    {
+      "model": "client",
+      "path": "invalid/voice-wrong-direction.json",
+      "valid": false
+    },
+    {
+      "model": "client",
+      "path": "invalid/voice-zero-seq.json",
+      "valid": false
+    },
+    {
+      "model": "server",
+      "path": "invalid/voice-missing-event-seq.json",
+      "valid": false
+    },
+    {
+      "model": "client",
+      "path": "invalid/voice-oversize.json",
+      "valid": false
+    }
+  ],
+  "synthetic": true
+}

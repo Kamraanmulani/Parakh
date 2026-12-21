@@ -1,0 +1,46 @@
+{
+  "events": [],
+  "responses": [
+    {
+      "body": {
+        "items": [
+          {
+            "attemptId": null,
+            "candidateAlias": "Candidate A",
+            "expiresAt": "2026-12-20T12:00:00Z",
+            "invitationId": "bd9d4d68-a998-5fba-a7e9-745a64dd3b8a",
+            "status": "active"
+          },
+          {
+            "attemptId": "42bfd204-a110-5006-baaa-ec55d58295da",
+            "candidateAlias": "Candidate B",
+            "expiresAt": "2026-12-20T12:00:00Z",
+            "invitationId": "a56a7f23-9b64-5eda-9813-f8b06f0f518c",
+            "status": "redeemed"
+          },
+          {
+            "attemptId": null,
+            "candidateAlias": "Candidate C",
+            "expiresAt": "2026-12-20T12:00:00Z",
+            "invitationId": "a96e8ba1-1d37-5b72-89a4-f239db188b13",
+            "status": "revoked"
+          },
+          {
+            "attemptId": null,
+            "candidateAlias": null,
+            "expiresAt": "2026-12-20T12:00:00Z",
+            "invitationId": "12f7eb56-d627-57ed-bb15-848cedb5a372",
+            "status": "expired"
+          }
+        ],
+        "nextCursor": null
+      },
+      "operationId": "listInvitations",
+      "status": 200
+    }
+  ],
+  "screen": "dashboard",
+  "state": "invitations",
+  "synthetic": true,
+  "ui": {}
+}

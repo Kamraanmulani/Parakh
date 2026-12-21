@@ -1,0 +1,42 @@
+{
+  "abandoned": 1,
+  "abandonmentReasons": {
+    "disconnected": 1
+  },
+  "active": 1,
+  "audibleMs": {
+    "count": 12,
+    "missing": 1,
+    "p50": 1750.0,
+    "p95": 4900.0,
+    "timeouts": 1
+  },
+  "completed": 4,
+  "coverageBp": 9167,
+  "endpointErrors": 0,
+  "failedJobs": 1,
+  "falseInterruptCount": 1,
+  "from": "2026-12-18T12:00:00Z",
+  "interruptCount": 3,
+  "interruptMs": {
+    "count": 3,
+    "missing": 0,
+    "p50": 180.0,
+    "p95": 240.0,
+    "timeouts": 0
+  },
+  "providerMode": "fixture",
+  "queueAgeMs": 1200.0,
+  "reconnectAttempts": 2,
+  "reconnectSuccesses": 2,
+  "repeatCount": 2,
+  "resumeMs": {
+    "count": 2,
+    "missing": 0,
+    "p50": 3200.0,
+    "p95": 4100.0,
+    "timeouts": 0
+  },
+  "throttles": 0,
+  "to": "2026-12-19T12:00:00Z"
+}

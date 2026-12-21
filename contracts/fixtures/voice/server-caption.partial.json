@@ -1,0 +1,13 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "segmentId": "seg-1",
+    "text": "The price cache"
+  },
+  "epoch": 1,
+  "id": "04495b8e-3920-5aec-bdf6-ce7678955d0b",
+  "seq": 6,
+  "type": "caption.partial",
+  "v": 1
+}

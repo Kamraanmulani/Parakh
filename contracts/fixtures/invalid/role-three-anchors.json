@@ -1,0 +1,52 @@
+{
+  "budgetS": 1200,
+  "criteria": [
+    {
+      "anchors": [
+        "Claims a TTL guarantees fresh data.",
+        "Names expiry only.",
+        "Explains the stale window."
+      ],
+      "coreQuestion": "A cache entry has a five-minute TTL. What can a reader see that is wrong?",
+      "name": "Cache correctness",
+      "probeLimit": 1,
+      "probes": [
+        {
+          "gapCode": "STALE_READ_WINDOW",
+          "text": "What happens if the price changes one minute after the cache refresh?"
+        }
+      ],
+      "weightBp": 4000
+    },
+    {
+      "anchors": [
+        "No consistent model.",
+        "Basic routes only.",
+        "Consistent resources and pagination.",
+        "Adds versioning and idempotency trade-offs."
+      ],
+      "coreQuestion": "How would you keep a paginated list endpoint stable for clients?",
+      "name": "API reliability",
+      "probeLimit": 1,
+      "probes": [],
+      "weightBp": 3500
+    },
+    {
+      "anchors": [
+        "No technique.",
+        "Names techniques only.",
+        "Measures, then applies a targeted fix.",
+        "Adds trade-offs and regressions."
+      ],
+      "coreQuestion": "A React list of 5,000 rows feels slow. How do you find the cause?",
+      "name": "Frontend state",
+      "probeLimit": 1,
+      "probes": [],
+      "weightBp": 2500
+    }
+  ],
+  "description": "Fictional screen for caching, API design and React performance.",
+  "level": "senior",
+  "locale": "en-IN",
+  "title": "Full-stack engineer"
+}

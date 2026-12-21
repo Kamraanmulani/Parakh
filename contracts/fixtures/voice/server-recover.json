@@ -1,0 +1,14 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "action": "repeat",
+    "code": "SPEECH_GAP",
+    "message": "Part of the answer was lost. Please repeat it."
+  },
+  "epoch": 1,
+  "id": "e748d6aa-ed22-52c4-a736-73bc8d9d3be1",
+  "seq": 10,
+  "type": "recover",
+  "v": 1
+}

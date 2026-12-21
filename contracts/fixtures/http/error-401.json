@@ -1,0 +1,7 @@
+{
+  "code": "SESSION_EXPIRED",
+  "fields": [],
+  "message": "Sign in again.",
+  "requestId": "fixture-request",
+  "retryable": false
+}

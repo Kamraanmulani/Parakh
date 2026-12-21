@@ -1,0 +1,12 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "retryAfterMs": 1000
+  },
+  "epoch": 1,
+  "id": "03fd3c41-dcbe-5fcf-b7cc-61530dc456c5",
+  "seq": 12,
+  "type": "draining",
+  "v": 1
+}

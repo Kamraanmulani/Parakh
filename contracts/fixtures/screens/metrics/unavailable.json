@@ -1,0 +1,20 @@
+{
+  "events": [],
+  "responses": [
+    {
+      "body": {
+        "code": "DRAINING",
+        "fields": [],
+        "message": "The service is restarting. Retry shortly.",
+        "requestId": "fixture-request",
+        "retryable": true
+      },
+      "operationId": "getAnalytics",
+      "status": 503
+    }
+  ],
+  "screen": "metrics",
+  "state": "unavailable",
+  "synthetic": true,
+  "ui": {}
+}

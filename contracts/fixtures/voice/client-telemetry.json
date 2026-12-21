@@ -1,0 +1,15 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "audibleMs": 1750.0,
+    "bufferMs": 80.0,
+    "generation": 4,
+    "turnId": "0f84bd4e-c7a7-5b31-bd58-b1a466ccce3a"
+  },
+  "epoch": 1,
+  "id": "38bd2c21-ba0d-5cb8-90ed-e3b1e31b4451",
+  "seq": 11,
+  "type": "telemetry",
+  "v": 1
+}

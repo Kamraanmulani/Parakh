@@ -1,0 +1,16 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "code": "SPEECH_UNAVAILABLE",
+    "fields": [],
+    "message": "Speech service is unavailable.",
+    "requestId": "fixture-request",
+    "retryable": true
+  },
+  "epoch": 1,
+  "id": "2f338479-8559-50c6-8b6f-183b51e91ffa",
+  "seq": 13,
+  "type": "error",
+  "v": 1
+}

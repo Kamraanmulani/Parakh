@@ -1,0 +1,15 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "attemptId": "42bfd204-a110-5006-baaa-ec55d58295da",
+    "endedAt": "2026-12-19T12:18:00Z",
+    "status": "completed"
+  },
+  "epoch": 1,
+  "eventSeq": 20,
+  "id": "be0a11d4-4434-560c-af2a-ac5567708727",
+  "seq": 14,
+  "type": "completed",
+  "v": 1
+}

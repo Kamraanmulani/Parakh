@@ -1,0 +1,125 @@
+{
+  "actions": [
+    {
+      "criterionId": "d619c858-b1a7-50aa-9bd7-1dd7634c5676",
+      "gapCode": "STALE_READ_WINDOW",
+      "reasonCode": "PROBE_STALE_READ",
+      "remainingS": 940,
+      "turnId": "0f84bd4e-c7a7-5b31-bd58-b1a466ccce3a"
+    }
+  ],
+  "attemptId": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "coverageBp": 7500,
+  "decisions": [],
+  "modelId": "fixture-model",
+  "overall": null,
+  "promptVersion": "eval-v1",
+  "ratings": [
+    {
+      "anchors": [
+        "Claims a TTL guarantees fresh data.",
+        "Names expiry only.",
+        "Explains the stale window.",
+        "Adds mitigation and its trade-off."
+      ],
+      "claims": [
+        {
+          "evidence": [
+            {
+              "endCp": 42,
+              "endMs": 34000,
+              "flags": [],
+              "quote": "five minutes",
+              "startCp": 30,
+              "startMs": 27000,
+              "turnId": "d1295d53-1d6d-5bed-a528-8f7457c4e526"
+            },
+            {
+              "endCp": 95,
+              "endMs": 52000,
+              "flags": [],
+              "quote": "buyers may still see the old price until expiry",
+              "startCp": 48,
+              "startMs": 45000,
+              "turnId": "47b17324-60c8-5628-8990-0f8bfb573d7a"
+            }
+          ],
+          "key": "stale-window",
+          "text": "Explains that readers can see an old price until expiry."
+        }
+      ],
+      "criterionId": "d619c858-b1a7-50aa-9bd7-1dd7634c5676",
+      "followUp": null,
+      "gaps": [],
+      "level": 2,
+      "name": "Cache correctness",
+      "status": "supported",
+      "weightBp": 4000
+    },
+    {
+      "anchors": [
+        "No consistent model.",
+        "Basic routes only.",
+        "Consistent resources and pagination.",
+        "Adds versioning and idempotency trade-offs."
+      ],
+      "claims": [
+        {
+          "evidence": [
+            {
+              "endCp": 29,
+              "endMs": 70000,
+              "flags": [],
+              "quote": "cursor pagination",
+              "startCp": 12,
+              "startMs": 63000,
+              "turnId": "780d6f22-1b33-55aa-a9d4-55b4c32c1ae0"
+            },
+            {
+              "endCp": 112,
+              "endMs": 70000,
+              "flags": [],
+              "quote": "versioning and idempotency keys",
+              "startCp": 81,
+              "startMs": 63000,
+              "turnId": "780d6f22-1b33-55aa-a9d4-55b4c32c1ae0"
+            }
+          ],
+          "key": "stable-pagination",
+          "text": "Describes cursor pagination with versioning and idempotency."
+        }
+      ],
+      "criterionId": "d6bba052-6fe8-52a6-9f05-201c5738b3bd",
+      "followUp": null,
+      "gaps": [],
+      "level": 3,
+      "name": "API reliability",
+      "status": "supported",
+      "weightBp": 3500
+    },
+    {
+      "anchors": [
+        "No technique.",
+        "Names techniques only.",
+        "Measures, then applies a targeted fix.",
+        "Adds trade-offs and regressions."
+      ],
+      "claims": [],
+      "criterionId": "0aac69e8-7c75-5038-90e0-7613e23c6842",
+      "followUp": "How would you find the cause of a slow 5,000-row React list?",
+      "gaps": [
+        "The last answer was lost before it was saved."
+      ],
+      "level": null,
+      "name": "Frontend state",
+      "status": "insufficient_evidence",
+      "weightBp": 2500
+    }
+  ],
+  "reportId": "dd467352-e7b8-59fe-8bc6-e3a001a9b82e",
+  "revision": 0,
+  "roleVersionId": "6082a63b-034f-5db7-ba85-386e87fec9f3",
+  "snapshotId": "281fa5bd-78ac-5486-8b1b-14c1e612f514",
+  "status": "needs_review",
+  "transcriptVersion": "t1"
+}

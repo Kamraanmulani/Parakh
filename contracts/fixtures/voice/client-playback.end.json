@@ -1,0 +1,14 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "generation": 4,
+    "playedSamples": 48000,
+    "state": "ended"
+  },
+  "epoch": 1,
+  "id": "807195ae-b10b-5fcb-9d5e-e5bbb4088f89",
+  "seq": 10,
+  "type": "playback.end",
+  "v": 1
+}

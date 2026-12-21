@@ -1,0 +1,7 @@
+{
+  "code": "STALE_EPOCH",
+  "fields": [],
+  "message": "This session moved on. Reload it.",
+  "requestId": "fixture-request",
+  "retryable": false
+}

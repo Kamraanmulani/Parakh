@@ -1,0 +1,7 @@
+{
+  "code": "INTERNAL",
+  "fields": [],
+  "message": "Something went wrong.",
+  "requestId": "fixture-request",
+  "retryable": true
+}

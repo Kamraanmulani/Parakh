@@ -1,0 +1,7 @@
+{
+  "code": "IDEMPOTENCY_KEY_REUSED",
+  "fields": [],
+  "message": "This request key was used for different input.",
+  "requestId": "fixture-request",
+  "retryable": false
+}

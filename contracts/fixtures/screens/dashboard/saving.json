@@ -1,0 +1,11 @@
+{
+  "events": [],
+  "responses": [],
+  "screen": "dashboard",
+  "state": "saving",
+  "synthetic": true,
+  "ui": {
+    "operationId": "publishRole",
+    "pending": true
+  }
+}

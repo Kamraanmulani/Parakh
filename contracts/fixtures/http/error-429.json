@@ -1,0 +1,7 @@
+{
+  "code": "RATE_LIMITED",
+  "fields": [],
+  "message": "Too many attempts. Try again shortly.",
+  "requestId": "fixture-request",
+  "retryable": true
+}

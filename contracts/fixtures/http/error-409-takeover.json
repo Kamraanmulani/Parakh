@@ -1,0 +1,7 @@
+{
+  "code": "TAKEOVER_REQUIRED",
+  "fields": [],
+  "message": "The interview is open in another tab.",
+  "requestId": "fixture-request",
+  "retryable": false
+}

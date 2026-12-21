@@ -1,0 +1,19 @@
+{
+  "events": [],
+  "responses": [
+    {
+      "body": {
+        "attemptId": "42bfd204-a110-5006-baaa-ec55d58295da",
+        "code": "EVALUATION_FAILED",
+        "message": "Automatic evaluation failed. Review the transcript manually.",
+        "status": "failed"
+      },
+      "operationId": "getReport",
+      "status": 200
+    }
+  ],
+  "screen": "review",
+  "state": "failed",
+  "synthetic": true,
+  "ui": {}
+}

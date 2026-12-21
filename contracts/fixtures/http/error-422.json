@@ -1,0 +1,12 @@
+{
+  "code": "VALIDATION_ERROR",
+  "fields": [
+    {
+      "message": "Weights must total 10000.",
+      "path": "body.criteria"
+    }
+  ],
+  "message": "Invalid request.",
+  "requestId": "fixture-request",
+  "retryable": false
+}

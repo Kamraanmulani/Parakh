@@ -1,0 +1,137 @@
+{
+  "items": [
+    {
+      "delivery": "complete",
+      "endMs": 16000,
+      "flags": [],
+      "kind": "opening",
+      "ordinal": 1,
+      "parentTurnId": null,
+      "speaker": "interviewer",
+      "startMs": 9000,
+      "supersedesId": null,
+      "text": "Hello, I am an AI interviewer. Let us begin.",
+      "turnId": "e13bf0d5-7d8b-5423-a771-78f794816a2e"
+    },
+    {
+      "delivery": "complete",
+      "endMs": 25000,
+      "flags": [],
+      "kind": "core",
+      "ordinal": 2,
+      "parentTurnId": null,
+      "speaker": "interviewer",
+      "startMs": 18000,
+      "supersedesId": null,
+      "text": "A cache entry has a five-minute TTL. What can a reader see that is wrong?",
+      "turnId": "b9566101-d345-54a8-be67-c83ca4a275c2"
+    },
+    {
+      "delivery": null,
+      "endMs": 34000,
+      "flags": [],
+      "kind": "answer",
+      "ordinal": 3,
+      "parentTurnId": "b9566101-d345-54a8-be67-c83ca4a275c2",
+      "speaker": "candidate",
+      "startMs": 27000,
+      "supersedesId": null,
+      "text": "The price cache expires every five minutes.",
+      "turnId": "d1295d53-1d6d-5bed-a528-8f7457c4e526"
+    },
+    {
+      "delivery": "interrupted",
+      "endMs": 43000,
+      "flags": [],
+      "kind": "probe",
+      "ordinal": 4,
+      "parentTurnId": "d1295d53-1d6d-5bed-a528-8f7457c4e526",
+      "speaker": "interviewer",
+      "startMs": 36000,
+      "supersedesId": null,
+      "text": "What happens if the price changes one minute after the cache refresh?",
+      "turnId": "0f84bd4e-c7a7-5b31-bd58-b1a466ccce3a"
+    },
+    {
+      "delivery": null,
+      "endMs": 52000,
+      "flags": [],
+      "kind": "answer",
+      "ordinal": 5,
+      "parentTurnId": "0f84bd4e-c7a7-5b31-bd58-b1a466ccce3a",
+      "speaker": "candidate",
+      "startMs": 45000,
+      "supersedesId": null,
+      "text": "If the price changes during those five minutes, buyers may still see the old price until expiry.",
+      "turnId": "47b17324-60c8-5628-8990-0f8bfb573d7a"
+    },
+    {
+      "delivery": "complete",
+      "endMs": 61000,
+      "flags": [],
+      "kind": "core",
+      "ordinal": 6,
+      "parentTurnId": null,
+      "speaker": "interviewer",
+      "startMs": 54000,
+      "supersedesId": null,
+      "text": "How would you keep a paginated list endpoint stable for clients?",
+      "turnId": "58366ca1-c6e3-5bdd-84a6-e65f2640ac05"
+    },
+    {
+      "delivery": null,
+      "endMs": 70000,
+      "flags": [],
+      "kind": "answer",
+      "ordinal": 7,
+      "parentTurnId": "58366ca1-c6e3-5bdd-84a6-e65f2640ac05",
+      "speaker": "candidate",
+      "startMs": 63000,
+      "supersedesId": null,
+      "text": "I would use cursor pagination, stable ordering and consistent status codes, plus versioning and idempotency keys.",
+      "turnId": "780d6f22-1b33-55aa-a9d4-55b4c32c1ae0"
+    },
+    {
+      "delivery": "complete",
+      "endMs": 79000,
+      "flags": [],
+      "kind": "core",
+      "ordinal": 8,
+      "parentTurnId": null,
+      "speaker": "interviewer",
+      "startMs": 72000,
+      "supersedesId": null,
+      "text": "A React list of 5,000 rows feels slow. How do you find the cause?",
+      "turnId": "640d1dd0-151d-51f3-a080-9551bad6f97a"
+    },
+    {
+      "delivery": null,
+      "endMs": 88000,
+      "flags": [],
+      "kind": "answer",
+      "ordinal": 9,
+      "parentTurnId": "640d1dd0-151d-51f3-a080-9551bad6f97a",
+      "speaker": "candidate",
+      "startMs": 81000,
+      "supersedesId": null,
+      "text": "First I add React.memo everywhere 🚀 and hope it helps.",
+      "turnId": "cb265baf-5db4-500c-8a7b-6ae3c55a960b"
+    },
+    {
+      "delivery": null,
+      "endMs": 97000,
+      "flags": [
+        "correction"
+      ],
+      "kind": "correction",
+      "ordinal": 10,
+      "parentTurnId": "640d1dd0-151d-51f3-a080-9551bad6f97a",
+      "speaker": "candidate",
+      "startMs": 90000,
+      "supersedesId": "cb265baf-5db4-500c-8a7b-6ae3c55a960b",
+      "text": "Sorry, to correct that: I would profile first and only then memoize the rows that rerender.",
+      "turnId": "291b4995-1267-5083-a61f-e90d95421918"
+    }
+  ],
+  "nextCursor": null
+}

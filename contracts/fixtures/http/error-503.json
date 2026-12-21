@@ -1,0 +1,7 @@
+{
+  "code": "DRAINING",
+  "fields": [],
+  "message": "The service is restarting. Retry shortly.",
+  "requestId": "fixture-request",
+  "retryable": true
+}

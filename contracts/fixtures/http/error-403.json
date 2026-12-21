@@ -1,0 +1,7 @@
+{
+  "code": "CSRF_FAILED",
+  "fields": [],
+  "message": "Refresh the page and try again.",
+  "requestId": "fixture-request",
+  "retryable": false
+}

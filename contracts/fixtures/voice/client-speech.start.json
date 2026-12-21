@@ -1,0 +1,13 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "sampleIndex": 16000,
+    "streamId": 1
+  },
+  "epoch": 1,
+  "id": "6a57443a-e488-5262-a64c-423ccbc51c34",
+  "seq": 2,
+  "type": "speech.start",
+  "v": 1
+}

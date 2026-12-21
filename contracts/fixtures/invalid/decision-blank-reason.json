@@ -1,0 +1,13 @@
+{
+  "acknowledgeGaps": true,
+  "expectedRevision": 0,
+  "outcome": "rescreen",
+  "overrides": [
+    {
+      "criterionId": "0aac69e8-7c75-5038-90e0-7613e23c6842",
+      "level": 2,
+      "reason": "The correction shows a measured approach."
+    }
+  ],
+  "reason": "   "
+}

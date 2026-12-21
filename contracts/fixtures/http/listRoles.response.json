@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "budgetS": 1200,
+      "createdAt": "2026-12-19T12:00:00Z",
+      "roleId": "6082a63b-034f-5db7-ba85-386e87fec9f3",
+      "title": "Full-stack engineer"
+    },
+    {
+      "budgetS": 120,
+      "createdAt": "2026-12-19T12:00:00Z",
+      "roleId": "364c1550-3f82-5170-aac0-40b314ac6d37",
+      "title": "Cache correctness (2 min demo)"
+    }
+  ],
+  "nextCursor": null
+}

@@ -1,0 +1,24 @@
+{
+  "events": [],
+  "responses": [
+    {
+      "body": {
+        "items": [
+          {
+            "budgetS": 1200,
+            "createdAt": "2026-12-19T12:30:00Z",
+            "roleId": "a421afb8-9df0-5676-97de-96bd9952fe2a",
+            "title": "Full-stack engineer (copy)"
+          }
+        ],
+        "nextCursor": "fixture-cursor"
+      },
+      "operationId": "listRoles",
+      "status": 200
+    }
+  ],
+  "screen": "dashboard",
+  "state": "new_copy",
+  "synthetic": true,
+  "ui": {}
+}

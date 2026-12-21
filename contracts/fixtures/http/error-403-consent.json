@@ -1,0 +1,7 @@
+{
+  "code": "CONSENT_REQUIRED",
+  "fields": [],
+  "message": "Accept the notice before continuing.",
+  "requestId": "fixture-request",
+  "retryable": false
+}

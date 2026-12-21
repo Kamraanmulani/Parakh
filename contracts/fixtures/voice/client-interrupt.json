@@ -1,0 +1,14 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "generation": 4,
+    "playedSamples": 12000,
+    "source": "speech"
+  },
+  "epoch": 1,
+  "id": "db3f4ac8-3151-5657-90e9-627cdfa25957",
+  "seq": 8,
+  "type": "interrupt",
+  "v": 1
+}

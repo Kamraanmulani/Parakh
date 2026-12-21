@@ -1,0 +1,15 @@
+{
+  "attemptId": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "csrfToken": "fixture-csrf",
+  "notice": {
+    "noticeVersion": "v1",
+    "processors": [
+      "Gnani (speech)",
+      "OpenAI (decisions)"
+    ],
+    "retainAudio": false,
+    "retentionDays": 7,
+    "supportContact": "hiring-help@example.test",
+    "text": "You will speak with an AI interviewer in a timed English voice interview. Your speech is processed by Gnani and the interview decisions by OpenAI. A person reviews the result and makes the hiring decision. Audio is not stored. The transcript is kept for 7 days and then deleted. You can decline, or withdraw at any time, which hides your interview at once and deletes it. To ask for another interview format, contact hiring-help@example.test."
+  }
+}

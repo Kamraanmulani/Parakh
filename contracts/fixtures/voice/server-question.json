@@ -1,0 +1,15 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "kind": "probe",
+    "text": "What happens if the price changes one minute after the cache refresh?",
+    "turnId": "0f84bd4e-c7a7-5b31-bd58-b1a466ccce3a"
+  },
+  "epoch": 1,
+  "eventSeq": 12,
+  "id": "ed690be8-64fc-50a2-80e5-f452443a7a27",
+  "seq": 2,
+  "type": "question",
+  "v": 1
+}

@@ -1,0 +1,14 @@
+{
+  "createdAt": "2026-12-19T12:40:00Z",
+  "outcome": "rescreen",
+  "overrides": [
+    {
+      "criterionId": "0aac69e8-7c75-5038-90e0-7613e23c6842",
+      "level": 2,
+      "reason": "The correction shows a measured approach."
+    }
+  ],
+  "reason": "Cache answer is solid; frontend depth needs another look.",
+  "reviewerId": "db628386-2f5f-5d7e-9395-de5bc2b14fa2",
+  "revision": 1
+}

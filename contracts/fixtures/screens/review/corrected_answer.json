@@ -1,0 +1,305 @@
+{
+  "events": [],
+  "responses": [
+    {
+      "body": {
+        "actions": [
+          {
+            "criterionId": "d619c858-b1a7-50aa-9bd7-1dd7634c5676",
+            "gapCode": "STALE_READ_WINDOW",
+            "reasonCode": "PROBE_STALE_READ",
+            "remainingS": 940,
+            "turnId": "0f84bd4e-c7a7-5b31-bd58-b1a466ccce3a"
+          }
+        ],
+        "attemptId": "42bfd204-a110-5006-baaa-ec55d58295da",
+        "coverageBp": 10000,
+        "decisions": [],
+        "modelId": "fixture-model",
+        "overall": 70.0,
+        "promptVersion": "eval-v1",
+        "ratings": [
+          {
+            "anchors": [
+              "Claims a TTL guarantees fresh data.",
+              "Names expiry only.",
+              "Explains the stale window.",
+              "Adds mitigation and its trade-off."
+            ],
+            "claims": [
+              {
+                "evidence": [
+                  {
+                    "endCp": 42,
+                    "endMs": 34000,
+                    "flags": [],
+                    "quote": "five minutes",
+                    "startCp": 30,
+                    "startMs": 27000,
+                    "turnId": "d1295d53-1d6d-5bed-a528-8f7457c4e526"
+                  },
+                  {
+                    "endCp": 95,
+                    "endMs": 52000,
+                    "flags": [],
+                    "quote": "buyers may still see the old price until expiry",
+                    "startCp": 48,
+                    "startMs": 45000,
+                    "turnId": "47b17324-60c8-5628-8990-0f8bfb573d7a"
+                  }
+                ],
+                "key": "stale-window",
+                "text": "Explains that readers can see an old price until expiry."
+              }
+            ],
+            "criterionId": "d619c858-b1a7-50aa-9bd7-1dd7634c5676",
+            "followUp": null,
+            "gaps": [],
+            "level": 2,
+            "name": "Cache correctness",
+            "status": "supported",
+            "weightBp": 4000
+          },
+          {
+            "anchors": [
+              "No consistent model.",
+              "Basic routes only.",
+              "Consistent resources and pagination.",
+              "Adds versioning and idempotency trade-offs."
+            ],
+            "claims": [
+              {
+                "evidence": [
+                  {
+                    "endCp": 29,
+                    "endMs": 70000,
+                    "flags": [],
+                    "quote": "cursor pagination",
+                    "startCp": 12,
+                    "startMs": 63000,
+                    "turnId": "780d6f22-1b33-55aa-a9d4-55b4c32c1ae0"
+                  },
+                  {
+                    "endCp": 112,
+                    "endMs": 70000,
+                    "flags": [],
+                    "quote": "versioning and idempotency keys",
+                    "startCp": 81,
+                    "startMs": 63000,
+                    "turnId": "780d6f22-1b33-55aa-a9d4-55b4c32c1ae0"
+                  }
+                ],
+                "key": "stable-pagination",
+                "text": "Describes cursor pagination with versioning and idempotency."
+              }
+            ],
+            "criterionId": "d6bba052-6fe8-52a6-9f05-201c5738b3bd",
+            "followUp": null,
+            "gaps": [],
+            "level": 3,
+            "name": "API reliability",
+            "status": "supported",
+            "weightBp": 3500
+          },
+          {
+            "anchors": [
+              "No technique.",
+              "Names techniques only.",
+              "Measures, then applies a targeted fix.",
+              "Adds trade-offs and regressions."
+            ],
+            "claims": [
+              {
+                "evidence": [
+                  {
+                    "endCp": 45,
+                    "endMs": 97000,
+                    "flags": [],
+                    "quote": "profile first",
+                    "startCp": 32,
+                    "startMs": 90000,
+                    "turnId": "291b4995-1267-5083-a61f-e90d95421918"
+                  }
+                ],
+                "key": "profile-first",
+                "text": "Corrects the answer to profile before memoizing."
+              }
+            ],
+            "criterionId": "0aac69e8-7c75-5038-90e0-7613e23c6842",
+            "followUp": null,
+            "gaps": [
+              "No trade-off or regression check described."
+            ],
+            "level": 1,
+            "name": "Frontend state",
+            "status": "supported",
+            "weightBp": 2500
+          }
+        ],
+        "reportId": "dd467352-e7b8-59fe-8bc6-e3a001a9b82e",
+        "revision": 0,
+        "roleVersionId": "6082a63b-034f-5db7-ba85-386e87fec9f3",
+        "snapshotId": "281fa5bd-78ac-5486-8b1b-14c1e612f514",
+        "status": "ready",
+        "transcriptVersion": "t1"
+      },
+      "operationId": "getReport",
+      "status": 200
+    },
+    {
+      "body": {
+        "items": [
+          {
+            "delivery": "complete",
+            "endMs": 16000,
+            "flags": [],
+            "kind": "opening",
+            "ordinal": 1,
+            "parentTurnId": null,
+            "speaker": "interviewer",
+            "startMs": 9000,
+            "supersedesId": null,
+            "text": "Hello, I am an AI interviewer. Let us begin.",
+            "turnId": "e13bf0d5-7d8b-5423-a771-78f794816a2e"
+          },
+          {
+            "delivery": "complete",
+            "endMs": 25000,
+            "flags": [],
+            "kind": "core",
+            "ordinal": 2,
+            "parentTurnId": null,
+            "speaker": "interviewer",
+            "startMs": 18000,
+            "supersedesId": null,
+            "text": "A cache entry has a five-minute TTL. What can a reader see that is wrong?",
+            "turnId": "b9566101-d345-54a8-be67-c83ca4a275c2"
+          },
+          {
+            "delivery": null,
+            "endMs": 34000,
+            "flags": [],
+            "kind": "answer",
+            "ordinal": 3,
+            "parentTurnId": "b9566101-d345-54a8-be67-c83ca4a275c2",
+            "speaker": "candidate",
+            "startMs": 27000,
+            "supersedesId": null,
+            "text": "The price cache expires every five minutes.",
+            "turnId": "d1295d53-1d6d-5bed-a528-8f7457c4e526"
+          },
+          {
+            "delivery": "interrupted",
+            "endMs": 43000,
+            "flags": [],
+            "kind": "probe",
+            "ordinal": 4,
+            "parentTurnId": "d1295d53-1d6d-5bed-a528-8f7457c4e526",
+            "speaker": "interviewer",
+            "startMs": 36000,
+            "supersedesId": null,
+            "text": "What happens if the price changes one minute after the cache refresh?",
+            "turnId": "0f84bd4e-c7a7-5b31-bd58-b1a466ccce3a"
+          },
+          {
+            "delivery": null,
+            "endMs": 52000,
+            "flags": [],
+            "kind": "answer",
+            "ordinal": 5,
+            "parentTurnId": "0f84bd4e-c7a7-5b31-bd58-b1a466ccce3a",
+            "speaker": "candidate",
+            "startMs": 45000,
+            "supersedesId": null,
+            "text": "If the price changes during those five minutes, buyers may still see the old price until expiry.",
+            "turnId": "47b17324-60c8-5628-8990-0f8bfb573d7a"
+          },
+          {
+            "delivery": "complete",
+            "endMs": 61000,
+            "flags": [],
+            "kind": "core",
+            "ordinal": 6,
+            "parentTurnId": null,
+            "speaker": "interviewer",
+            "startMs": 54000,
+            "supersedesId": null,
+            "text": "How would you keep a paginated list endpoint stable for clients?",
+            "turnId": "58366ca1-c6e3-5bdd-84a6-e65f2640ac05"
+          },
+          {
+            "delivery": null,
+            "endMs": 70000,
+            "flags": [],
+            "kind": "answer",
+            "ordinal": 7,
+            "parentTurnId": "58366ca1-c6e3-5bdd-84a6-e65f2640ac05",
+            "speaker": "candidate",
+            "startMs": 63000,
+            "supersedesId": null,
+            "text": "I would use cursor pagination, stable ordering and consistent status codes, plus versioning and idempotency keys.",
+            "turnId": "780d6f22-1b33-55aa-a9d4-55b4c32c1ae0"
+          },
+          {
+            "delivery": "complete",
+            "endMs": 79000,
+            "flags": [],
+            "kind": "core",
+            "ordinal": 8,
+            "parentTurnId": null,
+            "speaker": "interviewer",
+            "startMs": 72000,
+            "supersedesId": null,
+            "text": "A React list of 5,000 rows feels slow. How do you find the cause?",
+            "turnId": "640d1dd0-151d-51f3-a080-9551bad6f97a"
+          },
+          {
+            "delivery": null,
+            "endMs": 88000,
+            "flags": [],
+            "kind": "answer",
+            "ordinal": 9,
+            "parentTurnId": "640d1dd0-151d-51f3-a080-9551bad6f97a",
+            "speaker": "candidate",
+            "startMs": 81000,
+            "supersedesId": null,
+            "text": "First I add React.memo everywhere 🚀 and hope it helps.",
+            "turnId": "cb265baf-5db4-500c-8a7b-6ae3c55a960b"
+          },
+          {
+            "delivery": null,
+            "endMs": 97000,
+            "flags": [
+              "correction"
+            ],
+            "kind": "correction",
+            "ordinal": 10,
+            "parentTurnId": "640d1dd0-151d-51f3-a080-9551bad6f97a",
+            "speaker": "candidate",
+            "startMs": 90000,
+            "supersedesId": "cb265baf-5db4-500c-8a7b-6ae3c55a960b",
+            "text": "Sorry, to correct that: I would profile first and only then memoize the rows that rerender.",
+            "turnId": "291b4995-1267-5083-a61f-e90d95421918"
+          }
+        ],
+        "nextCursor": null
+      },
+      "operationId": "listTurns",
+      "status": 200
+    }
+  ],
+  "screen": "review",
+  "state": "corrected_answer",
+  "synthetic": true,
+  "ui": {
+    "focus": {
+      "endCp": 45,
+      "endMs": 97000,
+      "flags": [],
+      "quote": "profile first",
+      "startCp": 32,
+      "startMs": 90000,
+      "turnId": "291b4995-1267-5083-a61f-e90d95421918"
+    }
+  }
+}

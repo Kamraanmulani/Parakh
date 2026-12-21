@@ -1,0 +1,20 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "endMs": 34000,
+    "promptTurnId": "b9566101-d345-54a8-be67-c83ca4a275c2",
+    "segmentIds": [
+      "seg-1",
+      "seg-2"
+    ],
+    "startMs": 27000,
+    "text": "The price cache expires every five minutes.",
+    "turnId": "d1295d53-1d6d-5bed-a528-8f7457c4e526"
+  },
+  "epoch": 1,
+  "id": "51132275-2743-509d-b0e1-48b138432440",
+  "seq": 8,
+  "type": "answer.committed",
+  "v": 1
+}

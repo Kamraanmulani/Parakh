@@ -1,0 +1,13 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "generation": 4,
+    "turnId": "0f84bd4e-c7a7-5b31-bd58-b1a466ccce3a"
+  },
+  "epoch": 1,
+  "id": "01293772-4814-5e94-b4e0-f46e75a9bb68",
+  "seq": 3,
+  "type": "audio.begin",
+  "v": 1
+}

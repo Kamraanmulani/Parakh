@@ -1,0 +1,13 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "segmentId": "seg-1",
+    "text": "The price cache expires every five minutes."
+  },
+  "epoch": 1,
+  "id": "6aff2daa-0934-507a-b38b-5a36b2a670b0",
+  "seq": 7,
+  "type": "caption.final",
+  "v": 1
+}

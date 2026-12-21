@@ -1,0 +1,98 @@
+{
+  "events": [
+    {
+      "ack": 10,
+      "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+      "body": {
+        "activePrompt": {
+          "delivery": "planned",
+          "kind": "core",
+          "text": "A cache entry has a five-minute TTL. What can a reader see that is wrong?",
+          "turnId": "b9566101-d345-54a8-be67-c83ca4a275c2"
+        },
+        "deadlineAt": "2026-12-19T12:22:00Z",
+        "epoch": 1,
+        "lastCommittedTurnId": null,
+        "lastSeq": 1,
+        "media": {
+          "channels": 1,
+          "encoding": "pcm16le",
+          "inputHz": 16000,
+          "inputSamples": 512,
+          "outputHz": 24000,
+          "outputSamples": 480
+        },
+        "serverNow": "2026-12-19T12:02:00Z",
+        "streamId": 1
+      },
+      "epoch": 1,
+      "id": "2c931a73-f89b-5ce4-9939-baecaf14728f",
+      "seq": 1,
+      "type": "ready",
+      "v": 1
+    },
+    {
+      "ack": 10,
+      "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+      "body": {
+        "kind": "opening",
+        "text": "Hello, I am an AI interviewer. Let us begin.",
+        "turnId": "e13bf0d5-7d8b-5423-a771-78f794816a2e"
+      },
+      "epoch": 1,
+      "id": "ed690be8-64fc-50a2-80e5-f452443a7a27",
+      "seq": 2,
+      "type": "question",
+      "v": 1
+    }
+  ],
+  "responses": [
+    {
+      "body": {
+        "activePrompt": null,
+        "allowedActions": [
+          "start",
+          "withdraw"
+        ],
+        "attemptId": "42bfd204-a110-5006-baaa-ec55d58295da",
+        "consent": {
+          "attemptId": "42bfd204-a110-5006-baaa-ec55d58295da",
+          "choice": "accept",
+          "decidedAt": "2026-12-19T12:01:00Z",
+          "noticeVersion": "v1",
+          "status": "setup"
+        },
+        "deadlineAt": null,
+        "endedAt": null,
+        "epoch": 0,
+        "lastCommittedTurnId": null,
+        "lastSeq": 0,
+        "notice": {
+          "noticeVersion": "v1",
+          "processors": [
+            "Gnani (speech)",
+            "OpenAI (decisions)"
+          ],
+          "retainAudio": false,
+          "retentionDays": 7,
+          "supportContact": "hiring-help@example.test",
+          "text": "You will speak with an AI interviewer in a timed English voice interview. Your speech is processed by Gnani and the interview decisions by OpenAI. A person reviews the result and makes the hiring decision. Audio is not stored. The transcript is kept for 7 days and then deleted. You can decline, or withdraw at any time, which hides your interview at once and deletes it. To ask for another interview format, contact hiring-help@example.test."
+        },
+        "role": {
+          "budgetS": 1200,
+          "level": "senior",
+          "locale": "en-IN",
+          "title": "Full-stack engineer"
+        },
+        "serverNow": "2026-12-19T12:01:00Z",
+        "status": "setup"
+      },
+      "operationId": "getCandidateSnapshot",
+      "status": 200
+    }
+  ],
+  "screen": "room",
+  "state": "opening",
+  "synthetic": true,
+  "ui": {}
+}

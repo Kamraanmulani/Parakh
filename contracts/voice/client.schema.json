@@ -1,0 +1,941 @@
+{
+  "$defs": {
+    "ClientClarify": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/TurnControlBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "clarify",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ClientClarify",
+      "type": "object"
+    },
+    "ClientHello": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/HelloBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "hello",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ClientHello",
+      "type": "object"
+    },
+    "ClientInterrupt": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/InterruptBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "interrupt",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ClientInterrupt",
+      "type": "object"
+    },
+    "ClientMute": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/MuteBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "mute",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ClientMute",
+      "type": "object"
+    },
+    "ClientPlaybackEnd": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/PlaybackBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "playback.end",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ClientPlaybackEnd",
+      "type": "object"
+    },
+    "ClientPlaybackProgress": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/PlaybackBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "playback.progress",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ClientPlaybackProgress",
+      "type": "object"
+    },
+    "ClientPong": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/NonceBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "pong",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ClientPong",
+      "type": "object"
+    },
+    "ClientRepeat": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/TurnControlBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "repeat",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ClientRepeat",
+      "type": "object"
+    },
+    "ClientSkip": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/TurnControlBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "skip",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ClientSkip",
+      "type": "object"
+    },
+    "ClientSpeechStart": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/SpeechBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "speech.start",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ClientSpeechStart",
+      "type": "object"
+    },
+    "ClientSpeechStop": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/SpeechBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "speech.stop",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ClientSpeechStop",
+      "type": "object"
+    },
+    "ClientTelemetry": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/Telemetry"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "telemetry",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ClientTelemetry",
+      "type": "object"
+    },
+    "HelloBody": {
+      "additionalProperties": false,
+      "properties": {
+        "clientId": {
+          "format": "uuid",
+          "title": "Clientid",
+          "type": "string"
+        },
+        "ticket": {
+          "title": "Ticket",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticket",
+        "clientId"
+      ],
+      "title": "HelloBody",
+      "type": "object"
+    },
+    "InterruptBody": {
+      "additionalProperties": false,
+      "properties": {
+        "generation": {
+          "minimum": 0,
+          "title": "Generation",
+          "type": "integer"
+        },
+        "playedSamples": {
+          "minimum": 0,
+          "title": "Playedsamples",
+          "type": "integer"
+        },
+        "source": {
+          "enum": [
+            "speech",
+            "manual"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "generation",
+        "playedSamples",
+        "source"
+      ],
+      "title": "InterruptBody",
+      "type": "object"
+    },
+    "MuteBody": {
+      "additionalProperties": false,
+      "properties": {
+        "muted": {
+          "title": "Muted",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "muted"
+      ],
+      "title": "MuteBody",
+      "type": "object"
+    },
+    "NonceBody": {
+      "additionalProperties": false,
+      "properties": {
+        "nonce": {
+          "title": "Nonce",
+          "type": "string"
+        }
+      },
+      "required": [
+        "nonce"
+      ],
+      "title": "NonceBody",
+      "type": "object"
+    },
+    "PlaybackBody": {
+      "additionalProperties": false,
+      "properties": {
+        "generation": {
+          "minimum": 0,
+          "title": "Generation",
+          "type": "integer"
+        },
+        "playedSamples": {
+          "minimum": 0,
+          "title": "Playedsamples",
+          "type": "integer"
+        },
+        "state": {
+          "enum": [
+            "playing",
+            "ended",
+            "interrupted"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "generation",
+        "playedSamples",
+        "state"
+      ],
+      "title": "PlaybackBody",
+      "type": "object"
+    },
+    "SpeechBody": {
+      "additionalProperties": false,
+      "properties": {
+        "sampleIndex": {
+          "minimum": 0,
+          "title": "Sampleindex",
+          "type": "integer"
+        },
+        "streamId": {
+          "minimum": 0,
+          "title": "Streamid",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "streamId",
+        "sampleIndex"
+      ],
+      "title": "SpeechBody",
+      "type": "object"
+    },
+    "Telemetry": {
+      "additionalProperties": false,
+      "properties": {
+        "audibleMs": {
+          "anyOf": [
+            {
+              "maximum": 86400000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audiblems"
+        },
+        "bufferMs": {
+          "anyOf": [
+            {
+              "maximum": 86400000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bufferms"
+        },
+        "generation": {
+          "minimum": 0,
+          "title": "Generation",
+          "type": "integer"
+        },
+        "interruptMs": {
+          "anyOf": [
+            {
+              "maximum": 86400000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interruptms"
+        },
+        "resumeMs": {
+          "anyOf": [
+            {
+              "maximum": 86400000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resumems"
+        },
+        "turnId": {
+          "format": "uuid",
+          "title": "Turnid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turnId",
+        "generation"
+      ],
+      "title": "Telemetry",
+      "type": "object"
+    },
+    "TurnControlBody": {
+      "additionalProperties": false,
+      "properties": {
+        "turnId": {
+          "format": "uuid",
+          "title": "Turnid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turnId"
+      ],
+      "title": "TurnControlBody",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "clarify": "#/$defs/ClientClarify",
+      "hello": "#/$defs/ClientHello",
+      "interrupt": "#/$defs/ClientInterrupt",
+      "mute": "#/$defs/ClientMute",
+      "playback.end": "#/$defs/ClientPlaybackEnd",
+      "playback.progress": "#/$defs/ClientPlaybackProgress",
+      "pong": "#/$defs/ClientPong",
+      "repeat": "#/$defs/ClientRepeat",
+      "skip": "#/$defs/ClientSkip",
+      "speech.start": "#/$defs/ClientSpeechStart",
+      "speech.stop": "#/$defs/ClientSpeechStop",
+      "telemetry": "#/$defs/ClientTelemetry"
+    },
+    "propertyName": "type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ClientHello"
+    },
+    {
+      "$ref": "#/$defs/ClientSpeechStart"
+    },
+    {
+      "$ref": "#/$defs/ClientMute"
+    },
+    {
+      "$ref": "#/$defs/ClientRepeat"
+    },
+    {
+      "$ref": "#/$defs/ClientInterrupt"
+    },
+    {
+      "$ref": "#/$defs/ClientPlaybackProgress"
+    },
+    {
+      "$ref": "#/$defs/ClientTelemetry"
+    },
+    {
+      "$ref": "#/$defs/ClientPong"
+    },
+    {
+      "$ref": "#/$defs/ClientSpeechStop"
+    },
+    {
+      "$ref": "#/$defs/ClientClarify"
+    },
+    {
+      "$ref": "#/$defs/ClientSkip"
+    },
+    {
+      "$ref": "#/$defs/ClientPlaybackEnd"
+    }
+  ]
+}

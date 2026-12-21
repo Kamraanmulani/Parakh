@@ -1,0 +1,7 @@
+{
+  "attemptId": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "audience": "candidate",
+  "authenticated": true,
+  "csrfToken": "fixture-csrf",
+  "expiresAt": "2026-12-19T12:59:00Z"
+}

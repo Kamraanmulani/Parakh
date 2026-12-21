@@ -1,0 +1,31 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "activePrompt": {
+      "delivery": "planned",
+      "kind": "core",
+      "text": "A cache entry has a five-minute TTL. What can a reader see that is wrong?",
+      "turnId": "b9566101-d345-54a8-be67-c83ca4a275c2"
+    },
+    "deadlineAt": "2026-12-19T12:22:00Z",
+    "epoch": 1,
+    "lastCommittedTurnId": null,
+    "lastSeq": 1,
+    "media": {
+      "channels": 1,
+      "encoding": "pcm16le",
+      "inputHz": 16000,
+      "inputSamples": 512,
+      "outputHz": 24000,
+      "outputSamples": 480
+    },
+    "serverNow": "2026-12-19T12:02:00Z",
+    "streamId": 1
+  },
+  "epoch": 1,
+  "id": "2c931a73-f89b-5ce4-9939-baecaf14728f",
+  "seq": 1,
+  "type": "ready",
+  "v": 1
+}

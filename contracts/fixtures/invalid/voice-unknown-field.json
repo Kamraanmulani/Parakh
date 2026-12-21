@@ -1,0 +1,13 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "muted": true,
+    "text": "x"
+  },
+  "epoch": 1,
+  "id": "04bd053c-cdd0-531e-bd64-d53505e655d1",
+  "seq": 4,
+  "type": "mute",
+  "v": 1
+}

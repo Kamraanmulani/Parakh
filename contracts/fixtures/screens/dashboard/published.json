@@ -1,0 +1,108 @@
+{
+  "events": [],
+  "responses": [
+    {
+      "body": {
+        "criteria": [
+          {
+            "criterionId": "d619c858-b1a7-50aa-9bd7-1dd7634c5676",
+            "questionIds": [
+              "3663d753-1e0d-5f94-8820-c810b8b85edc",
+              "bfcf4082-6288-5c4b-885b-9171c23720c2"
+            ]
+          },
+          {
+            "criterionId": "d6bba052-6fe8-52a6-9f05-201c5738b3bd",
+            "questionIds": [
+              "6eb4534c-d975-5b7e-b081-6c1e739d96e6"
+            ]
+          },
+          {
+            "criterionId": "0aac69e8-7c75-5038-90e0-7613e23c6842",
+            "questionIds": [
+              "4ec4f1f7-731c-517f-bdc2-a4758fa7007e"
+            ]
+          }
+        ],
+        "roleId": "6082a63b-034f-5db7-ba85-386e87fec9f3"
+      },
+      "operationId": "publishRole",
+      "status": 201
+    },
+    {
+      "body": {
+        "budgetS": 1200,
+        "criteria": [
+          {
+            "anchors": [
+              "Claims a TTL guarantees fresh data.",
+              "Names expiry only.",
+              "Explains the stale window.",
+              "Adds mitigation and its trade-off."
+            ],
+            "coreQuestion": "A cache entry has a five-minute TTL. What can a reader see that is wrong?",
+            "criterionId": "d619c858-b1a7-50aa-9bd7-1dd7634c5676",
+            "name": "Cache correctness",
+            "probeLimit": 1,
+            "probes": [
+              {
+                "gapCode": "STALE_READ_WINDOW",
+                "text": "What happens if the price changes one minute after the cache refresh?"
+              }
+            ],
+            "questionIds": [
+              "3663d753-1e0d-5f94-8820-c810b8b85edc",
+              "bfcf4082-6288-5c4b-885b-9171c23720c2"
+            ],
+            "weightBp": 4000
+          },
+          {
+            "anchors": [
+              "No consistent model.",
+              "Basic routes only.",
+              "Consistent resources and pagination.",
+              "Adds versioning and idempotency trade-offs."
+            ],
+            "coreQuestion": "How would you keep a paginated list endpoint stable for clients?",
+            "criterionId": "d6bba052-6fe8-52a6-9f05-201c5738b3bd",
+            "name": "API reliability",
+            "probeLimit": 1,
+            "probes": [],
+            "questionIds": [
+              "6eb4534c-d975-5b7e-b081-6c1e739d96e6"
+            ],
+            "weightBp": 3500
+          },
+          {
+            "anchors": [
+              "No technique.",
+              "Names techniques only.",
+              "Measures, then applies a targeted fix.",
+              "Adds trade-offs and regressions."
+            ],
+            "coreQuestion": "A React list of 5,000 rows feels slow. How do you find the cause?",
+            "criterionId": "0aac69e8-7c75-5038-90e0-7613e23c6842",
+            "name": "Frontend state",
+            "probeLimit": 1,
+            "probes": [],
+            "questionIds": [
+              "4ec4f1f7-731c-517f-bdc2-a4758fa7007e"
+            ],
+            "weightBp": 2500
+          }
+        ],
+        "description": "Fictional screen for caching, API design and React performance.",
+        "level": "senior",
+        "locale": "en-IN",
+        "roleId": "6082a63b-034f-5db7-ba85-386e87fec9f3",
+        "title": "Full-stack engineer"
+      },
+      "operationId": "getRole",
+      "status": 200
+    }
+  ],
+  "screen": "dashboard",
+  "state": "published",
+  "synthetic": true,
+  "ui": {}
+}

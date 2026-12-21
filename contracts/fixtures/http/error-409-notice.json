@@ -1,0 +1,7 @@
+{
+  "code": "STALE_NOTICE",
+  "fields": [],
+  "message": "The notice changed. Read it again.",
+  "requestId": "fixture-request",
+  "retryable": false
+}

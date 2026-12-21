@@ -1,0 +1,53 @@
+{
+  "events": [],
+  "responses": [
+    {
+      "body": {
+        "abandoned": 0,
+        "abandonmentReasons": {},
+        "active": 0,
+        "audibleMs": {
+          "count": 0,
+          "missing": 0,
+          "p50": null,
+          "p95": null,
+          "timeouts": 0
+        },
+        "completed": 0,
+        "coverageBp": null,
+        "endpointErrors": 0,
+        "failedJobs": 0,
+        "falseInterruptCount": 0,
+        "from": "2026-12-18T12:00:00Z",
+        "interruptCount": 0,
+        "interruptMs": {
+          "count": 0,
+          "missing": 0,
+          "p50": null,
+          "p95": null,
+          "timeouts": 0
+        },
+        "providerMode": "fixture",
+        "queueAgeMs": null,
+        "reconnectAttempts": 0,
+        "reconnectSuccesses": 0,
+        "repeatCount": 0,
+        "resumeMs": {
+          "count": 0,
+          "missing": 0,
+          "p50": null,
+          "p95": null,
+          "timeouts": 0
+        },
+        "throttles": 0,
+        "to": "2026-12-19T12:00:00Z"
+      },
+      "operationId": "getAnalytics",
+      "status": 200
+    }
+  ],
+  "screen": "metrics",
+  "state": "empty",
+  "synthetic": true,
+  "ui": {}
+}

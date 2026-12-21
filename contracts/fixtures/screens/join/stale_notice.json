@@ -1,0 +1,20 @@
+{
+  "events": [],
+  "responses": [
+    {
+      "body": {
+        "code": "STALE_NOTICE",
+        "fields": [],
+        "message": "The notice changed. Read it again.",
+        "requestId": "fixture-request",
+        "retryable": false
+      },
+      "operationId": "recordConsent",
+      "status": 409
+    }
+  ],
+  "screen": "join",
+  "state": "stale_notice",
+  "synthetic": true,
+  "ui": {}
+}

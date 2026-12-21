@@ -1,0 +1,1366 @@
+{
+  "$defs": {
+    "AudioBody": {
+      "additionalProperties": false,
+      "properties": {
+        "generation": {
+          "minimum": 0,
+          "title": "Generation",
+          "type": "integer"
+        },
+        "turnId": {
+          "format": "uuid",
+          "title": "Turnid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turnId",
+        "generation"
+      ],
+      "title": "AudioBody",
+      "type": "object"
+    },
+    "CancelBody": {
+      "additionalProperties": false,
+      "properties": {
+        "generation": {
+          "minimum": 0,
+          "title": "Generation",
+          "type": "integer"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "generation",
+        "reason"
+      ],
+      "title": "CancelBody",
+      "type": "object"
+    },
+    "CaptionBody": {
+      "additionalProperties": false,
+      "properties": {
+        "segmentId": {
+          "title": "Segmentid",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segmentId",
+        "text"
+      ],
+      "title": "CaptionBody",
+      "type": "object"
+    },
+    "CommittedBody": {
+      "additionalProperties": false,
+      "properties": {
+        "endMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Endms"
+        },
+        "promptTurnId": {
+          "format": "uuid",
+          "title": "Promptturnid",
+          "type": "string"
+        },
+        "segmentIds": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Segmentids",
+          "type": "array"
+        },
+        "startMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Startms"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "truncated": {
+          "anyOf": [
+            {
+              "const": true,
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Truncated"
+        },
+        "turnId": {
+          "format": "uuid",
+          "title": "Turnid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turnId",
+        "promptTurnId",
+        "segmentIds",
+        "text",
+        "startMs",
+        "endMs"
+      ],
+      "title": "CommittedBody",
+      "type": "object"
+    },
+    "Completed": {
+      "additionalProperties": false,
+      "properties": {
+        "attemptId": {
+          "format": "uuid",
+          "title": "Attemptid",
+          "type": "string"
+        },
+        "endedAt": {
+          "format": "date-time",
+          "title": "Endedat",
+          "type": "string"
+        },
+        "status": {
+          "const": "completed",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attemptId",
+        "status",
+        "endedAt"
+      ],
+      "title": "Completed",
+      "type": "object"
+    },
+    "DrainingBody": {
+      "additionalProperties": false,
+      "properties": {
+        "retryAfterMs": {
+          "minimum": 0,
+          "title": "Retryafterms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "retryAfterMs"
+      ],
+      "title": "DrainingBody",
+      "type": "object"
+    },
+    "Error": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/ErrorField"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "requestId": {
+          "title": "Requestid",
+          "type": "string"
+        },
+        "retryable": {
+          "title": "Retryable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable",
+        "requestId"
+      ],
+      "title": "Error",
+      "type": "object"
+    },
+    "ErrorField": {
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "message"
+      ],
+      "title": "ErrorField",
+      "type": "object"
+    },
+    "Media": {
+      "additionalProperties": false,
+      "properties": {
+        "channels": {
+          "const": 1,
+          "title": "Channels",
+          "type": "integer"
+        },
+        "encoding": {
+          "const": "pcm16le",
+          "title": "Encoding",
+          "type": "string"
+        },
+        "inputHz": {
+          "const": 16000,
+          "title": "Inputhz",
+          "type": "integer"
+        },
+        "inputSamples": {
+          "const": 512,
+          "title": "Inputsamples",
+          "type": "integer"
+        },
+        "outputHz": {
+          "const": 24000,
+          "title": "Outputhz",
+          "type": "integer"
+        },
+        "outputSamples": {
+          "const": 480,
+          "title": "Outputsamples",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "encoding",
+        "channels",
+        "inputHz",
+        "inputSamples",
+        "outputHz",
+        "outputSamples"
+      ],
+      "title": "Media",
+      "type": "object"
+    },
+    "NonceBody": {
+      "additionalProperties": false,
+      "properties": {
+        "nonce": {
+          "title": "Nonce",
+          "type": "string"
+        }
+      },
+      "required": [
+        "nonce"
+      ],
+      "title": "NonceBody",
+      "type": "object"
+    },
+    "Prompt": {
+      "additionalProperties": false,
+      "properties": {
+        "delivery": {
+          "enum": [
+            "planned",
+            "started",
+            "complete",
+            "interrupted",
+            "unknown"
+          ],
+          "title": "Delivery",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "opening",
+            "core",
+            "probe",
+            "clarification",
+            "repeat",
+            "closing"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "turnId": {
+          "format": "uuid",
+          "title": "Turnid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turnId",
+        "text",
+        "kind",
+        "delivery"
+      ],
+      "title": "Prompt",
+      "type": "object"
+    },
+    "QuestionBody": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "opening",
+            "core",
+            "probe",
+            "clarification",
+            "repeat",
+            "closing"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "turnId": {
+          "format": "uuid",
+          "title": "Turnid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turnId",
+        "text",
+        "kind"
+      ],
+      "title": "QuestionBody",
+      "type": "object"
+    },
+    "ReadyBody": {
+      "additionalProperties": false,
+      "properties": {
+        "activePrompt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Prompt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deadlineAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Deadlineat"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "lastCommittedTurnId": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lastcommittedturnid"
+        },
+        "lastSeq": {
+          "minimum": 0,
+          "title": "Lastseq",
+          "type": "integer"
+        },
+        "media": {
+          "$ref": "#/$defs/Media"
+        },
+        "serverNow": {
+          "format": "date-time",
+          "title": "Servernow",
+          "type": "string"
+        },
+        "streamId": {
+          "minimum": 0,
+          "title": "Streamid",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "epoch",
+        "serverNow",
+        "deadlineAt",
+        "lastSeq",
+        "activePrompt",
+        "lastCommittedTurnId",
+        "streamId",
+        "media"
+      ],
+      "title": "ReadyBody",
+      "type": "object"
+    },
+    "RecoverBody": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "repeat",
+            "replay",
+            "device",
+            "reconnect",
+            "confirm_end",
+            "rescreen"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "action"
+      ],
+      "title": "RecoverBody",
+      "type": "object"
+    },
+    "ServerAnswerCommitted": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/CommittedBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "eventSeq": {
+          "minimum": 1,
+          "title": "Eventseq",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "answer.committed",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body",
+        "eventSeq"
+      ],
+      "title": "ServerAnswerCommitted",
+      "type": "object"
+    },
+    "ServerAudioBegin": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/AudioBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "audio.begin",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ServerAudioBegin",
+      "type": "object"
+    },
+    "ServerAudioCancel": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/CancelBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "audio.cancel",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ServerAudioCancel",
+      "type": "object"
+    },
+    "ServerAudioEnd": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/AudioBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "audio.end",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ServerAudioEnd",
+      "type": "object"
+    },
+    "ServerCaptionFinal": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/CaptionBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "caption.final",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ServerCaptionFinal",
+      "type": "object"
+    },
+    "ServerCaptionPartial": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/CaptionBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "caption.partial",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ServerCaptionPartial",
+      "type": "object"
+    },
+    "ServerCompleted": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/Completed"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "eventSeq": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eventseq"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "completed",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ServerCompleted",
+      "type": "object"
+    },
+    "ServerDraining": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/DrainingBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "draining",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ServerDraining",
+      "type": "object"
+    },
+    "ServerError": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/Error"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "error",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ServerError",
+      "type": "object"
+    },
+    "ServerPing": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/NonceBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "ping",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ServerPing",
+      "type": "object"
+    },
+    "ServerQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/QuestionBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "eventSeq": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eventseq"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "question",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ServerQuestion",
+      "type": "object"
+    },
+    "ServerReady": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/ReadyBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "ready",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ServerReady",
+      "type": "object"
+    },
+    "ServerRecover": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/RecoverBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "recover",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ServerRecover",
+      "type": "object"
+    },
+    "ServerTimeWarning": {
+      "additionalProperties": false,
+      "properties": {
+        "ack": {
+          "minimum": 0,
+          "title": "Ack",
+          "type": "integer"
+        },
+        "attempt": {
+          "format": "uuid",
+          "title": "Attempt",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/WarningBody"
+        },
+        "epoch": {
+          "minimum": 0,
+          "title": "Epoch",
+          "type": "integer"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "time.warning",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "attempt",
+        "epoch",
+        "seq",
+        "ack",
+        "type",
+        "body"
+      ],
+      "title": "ServerTimeWarning",
+      "type": "object"
+    },
+    "WarningBody": {
+      "additionalProperties": false,
+      "properties": {
+        "remainingS": {
+          "minimum": 0,
+          "title": "Remainings",
+          "type": "integer"
+        },
+        "scope": {
+          "enum": [
+            "topic",
+            "session"
+          ],
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "remainingS",
+        "scope"
+      ],
+      "title": "WarningBody",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "answer.committed": "#/$defs/ServerAnswerCommitted",
+      "audio.begin": "#/$defs/ServerAudioBegin",
+      "audio.cancel": "#/$defs/ServerAudioCancel",
+      "audio.end": "#/$defs/ServerAudioEnd",
+      "caption.final": "#/$defs/ServerCaptionFinal",
+      "caption.partial": "#/$defs/ServerCaptionPartial",
+      "completed": "#/$defs/ServerCompleted",
+      "draining": "#/$defs/ServerDraining",
+      "error": "#/$defs/ServerError",
+      "ping": "#/$defs/ServerPing",
+      "question": "#/$defs/ServerQuestion",
+      "ready": "#/$defs/ServerReady",
+      "recover": "#/$defs/ServerRecover",
+      "time.warning": "#/$defs/ServerTimeWarning"
+    },
+    "propertyName": "type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ServerReady"
+    },
+    {
+      "$ref": "#/$defs/ServerQuestion"
+    },
+    {
+      "$ref": "#/$defs/ServerAudioBegin"
+    },
+    {
+      "$ref": "#/$defs/ServerAudioCancel"
+    },
+    {
+      "$ref": "#/$defs/ServerCaptionPartial"
+    },
+    {
+      "$ref": "#/$defs/ServerAnswerCommitted"
+    },
+    {
+      "$ref": "#/$defs/ServerTimeWarning"
+    },
+    {
+      "$ref": "#/$defs/ServerRecover"
+    },
+    {
+      "$ref": "#/$defs/ServerPing"
+    },
+    {
+      "$ref": "#/$defs/ServerDraining"
+    },
+    {
+      "$ref": "#/$defs/ServerError"
+    },
+    {
+      "$ref": "#/$defs/ServerCompleted"
+    },
+    {
+      "$ref": "#/$defs/ServerAudioEnd"
+    },
+    {
+      "$ref": "#/$defs/ServerCaptionFinal"
+    }
+  ]
+}

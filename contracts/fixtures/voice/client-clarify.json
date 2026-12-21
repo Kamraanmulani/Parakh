@@ -1,0 +1,12 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "turnId": "0f84bd4e-c7a7-5b31-bd58-b1a466ccce3a"
+  },
+  "epoch": 1,
+  "id": "15f4b29d-7216-582a-9976-556fd7ec6729",
+  "seq": 6,
+  "type": "clarify",
+  "v": 1
+}

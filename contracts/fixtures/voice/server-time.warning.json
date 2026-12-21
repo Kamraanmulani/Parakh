@@ -1,0 +1,13 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "remainingS": 30,
+    "scope": "session"
+  },
+  "epoch": 1,
+  "id": "3e6d5cd6-13d6-5f1e-83a1-3544cb725dd8",
+  "seq": 9,
+  "type": "time.warning",
+  "v": 1
+}

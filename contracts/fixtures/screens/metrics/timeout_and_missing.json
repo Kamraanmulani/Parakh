@@ -1,0 +1,77 @@
+{
+  "events": [],
+  "responses": [
+    {
+      "body": {
+        "attemptId": "42bfd204-a110-5006-baaa-ec55d58295da",
+        "providerMode": "fixture",
+        "turns": [
+          {
+            "audibleMs": 1750.0,
+            "bufferMs": 80.0,
+            "decisionMs": 620.0,
+            "endpointMs": 800.0,
+            "interruptMs": null,
+            "llmFirstTokenMs": 280.0,
+            "outcome": "ok",
+            "resumeMs": null,
+            "sttMs": 310.0,
+            "traceId": "trace-1",
+            "ttsFirstAudioMs": 240.0,
+            "turnId": "b9566101-d345-54a8-be67-c83ca4a275c2"
+          },
+          {
+            "audibleMs": 4900.0,
+            "bufferMs": 100.0,
+            "decisionMs": 2400.0,
+            "endpointMs": 1500.0,
+            "interruptMs": 180.0,
+            "llmFirstTokenMs": 1700.0,
+            "outcome": "slow",
+            "resumeMs": null,
+            "sttMs": 900.0,
+            "traceId": "trace-2",
+            "ttsFirstAudioMs": 610.0,
+            "turnId": "0f84bd4e-c7a7-5b31-bd58-b1a466ccce3a"
+          },
+          {
+            "audibleMs": null,
+            "bufferMs": 80.0,
+            "decisionMs": null,
+            "endpointMs": 800.0,
+            "interruptMs": null,
+            "llmFirstTokenMs": null,
+            "outcome": "resumed",
+            "resumeMs": 3200.0,
+            "sttMs": null,
+            "traceId": "trace-3",
+            "ttsFirstAudioMs": 260.0,
+            "turnId": "58366ca1-c6e3-5bdd-84a6-e65f2640ac05"
+          },
+          {
+            "audibleMs": null,
+            "bufferMs": null,
+            "decisionMs": null,
+            "endpointMs": 800.0,
+            "interruptMs": null,
+            "llmFirstTokenMs": null,
+            "outcome": "llm_timeout",
+            "resumeMs": null,
+            "sttMs": 330.0,
+            "traceId": "trace-4",
+            "ttsFirstAudioMs": null,
+            "turnId": null
+          }
+        ]
+      },
+      "operationId": "getTimings",
+      "status": 200
+    }
+  ],
+  "screen": "metrics",
+  "state": "timeout_and_missing",
+  "synthetic": true,
+  "ui": {
+    "focusTraceId": "trace-4"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "ack": 10,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "generation": 4,
+    "reason": "interrupted"
+  },
+  "epoch": 1,
+  "id": "f90c7a93-621c-586c-96b6-091a9e8d82c1",
+  "seq": 5,
+  "type": "audio.cancel",
+  "v": 1
+}

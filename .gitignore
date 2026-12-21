@@ -1,6 +1,5 @@
-# Docs, contracts and notes stay local; only the root README is tracked
+# Docs and notes stay local; only the root README is tracked. contracts/ is tracked: the tests read it.
 docs/
-contracts/
 *.md
 !/README.md
 

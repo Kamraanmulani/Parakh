@@ -1,0 +1,13 @@
+{
+  "ack": 0,
+  "attempt": "42bfd204-a110-5006-baaa-ec55d58295da",
+  "body": {
+    "clientId": "bcb05f04-87d8-5c9f-8b06-bcdae50440b1",
+    "ticket": "fixture-only"
+  },
+  "epoch": 0,
+  "id": "27c1c1c8-8f89-5b4c-b806-264168021f1b",
+  "seq": 1,
+  "type": "hello",
+  "v": 1
+}

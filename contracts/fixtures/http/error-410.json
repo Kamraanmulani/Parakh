@@ -1,0 +1,7 @@
+{
+  "code": "INVITATION_INVALID",
+  "fields": [],
+  "message": "This link is no longer available.",
+  "requestId": "fixture-request",
+  "retryable": false
+}

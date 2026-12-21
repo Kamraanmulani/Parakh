@@ -1,0 +1,24 @@
+{
+  "criteria": [
+    {
+      "criterionId": "d619c858-b1a7-50aa-9bd7-1dd7634c5676",
+      "questionIds": [
+        "3663d753-1e0d-5f94-8820-c810b8b85edc",
+        "bfcf4082-6288-5c4b-885b-9171c23720c2"
+      ]
+    },
+    {
+      "criterionId": "d6bba052-6fe8-52a6-9f05-201c5738b3bd",
+      "questionIds": [
+        "6eb4534c-d975-5b7e-b081-6c1e739d96e6"
+      ]
+    },
+    {
+      "criterionId": "0aac69e8-7c75-5038-90e0-7613e23c6842",
+      "questionIds": [
+        "4ec4f1f7-731c-517f-bdc2-a4758fa7007e"
+      ]
+    }
+  ],
+  "roleId": "6082a63b-034f-5db7-ba85-386e87fec9f3"
+}

@@ -1,0 +1,20 @@
+{
+  "events": [],
+  "responses": [
+    {
+      "body": {
+        "code": "TAKEOVER_REQUIRED",
+        "fields": [],
+        "message": "The interview is open in another tab.",
+        "requestId": "fixture-request",
+        "retryable": false
+      },
+      "operationId": "issueVoiceTicket",
+      "status": 409
+    }
+  ],
+  "screen": "join",
+  "state": "takeover",
+  "synthetic": true,
+  "ui": {}
+}

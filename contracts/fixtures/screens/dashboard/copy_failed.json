@@ -1,0 +1,23 @@
+{
+  "events": [],
+  "responses": [
+    {
+      "body": {
+        "attemptId": null,
+        "candidateAlias": "Candidate A",
+        "expiresAt": "2026-12-20T12:00:00Z",
+        "invitationId": "bd9d4d68-a998-5fba-a7e9-745a64dd3b8a",
+        "shareUrl": "http://localhost:3000/join#invite=fixture-not-a-secret",
+        "status": "active"
+      },
+      "operationId": "createInvitation",
+      "status": 201
+    }
+  ],
+  "screen": "dashboard",
+  "state": "copy_failed",
+  "synthetic": true,
+  "ui": {
+    "clipboard": "denied"
+  }
+}

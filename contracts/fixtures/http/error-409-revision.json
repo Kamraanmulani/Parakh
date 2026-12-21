@@ -1,0 +1,7 @@
+{
+  "code": "REVISION_CONFLICT",
+  "fields": [],
+  "message": "Another decision was saved first.",
+  "requestId": "fixture-request",
+  "retryable": false
+}

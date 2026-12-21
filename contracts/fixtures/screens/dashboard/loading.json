@@ -1,0 +1,10 @@
+{
+  "events": [],
+  "responses": [],
+  "screen": "dashboard",
+  "state": "loading",
+  "synthetic": true,
+  "ui": {
+    "pending": true
+  }
+}
